@@ -133,3 +133,39 @@ An arithmetic `unavailable` is still an HTTP 200 diagnostic.
 - **Writes:** it makes no ledger writes.
 - **Result:** 7 retained PoC contracts passed. These were unfunded term checks,
   not collateral.
+
+## Permission changes between runs
+
+Every read checks the caller's grant and the service's source rights again.
+Nothing from an earlier run is reused.
+
+| Change | Result |
+| --- | --- |
+| Caller narrowed to fewer parties | **403**, no report, no counts |
+| Caller narrowed after the arithmetic finished | **403**, the finished report is dropped |
+| A run started under an older grant epoch | **503** |
+| The service loses its source rights | **503** |
+| The service's source rights name a different party set | **503** |
+| Configured parties no longer match the source rights | **503**, before any lookup |
+| Party set changed inside one source generation | Stored progress for the old set is refused |
+| Violation arrives while the caller is narrowed | Same denial body as before it; the violation shows once access returns |
+| Access restored, ledger state unchanged | The same report, byte for byte |
+
+A known alias, an unknown alias and `GET /v1/reconciliation` return the same
+body while denied, so a denied caller can't probe what exists.
+
+**Known gap.** A report doesn't record its party scope or snapshot. An archived
+violation and a narrowed scope that leaves it out can give identical reports.
+`reports_do_not_yet_distinguish_a_state_change_from_a_scope_change` pins this;
+it should fail once reports carry a scope and a snapshot fingerprint.
+
+**Run the tests.**
+```bash
+python3 scripts/dev.py storage up
+export CANTONGRID_DESTINATION_URL='host=127.0.0.1 port=5442 user=cantongrid_owner password=local-cantongrid-only dbname=cantongrid'
+cargo +1.100.0 test -p cantongrid-storage --locked permissions -- --ignored --test-threads=1
+cargo +1.100.0 test -p cantongrid-cli --test runtime --locked reconciliation -- --ignored --test-threads=1
+python3 scripts/dev.py storage stop
+```
+The first command checks storage directly; the second runs the same changes
+over REST and GraphQL against a running service.
