@@ -44,6 +44,8 @@ struct Report {
     policy: Identity,
     model: ModelIdentity,
     definition_fingerprint: String,
+    scope_fingerprint: String,
+    input_fingerprint: String,
     status: String,
     comparison: String,
     coverage: String,

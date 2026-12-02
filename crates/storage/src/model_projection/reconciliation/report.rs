@@ -26,6 +26,11 @@ pub struct ReconciliationReport {
     policy: PolicyIdentity,
     model: ModelIdentity,
     definition_fingerprint: String,
+    /// Same value: the same source, network, generation and parties.
+    scope_fingerprint: String,
+    /// Same value: the same evaluated contracts and rows. With an equal scope fingerprint,
+    /// a different value means the data changed.
+    input_fingerprint: String,
     status: &'static str,
     comparison: FixtureResult,
     coverage: &'static str,
@@ -56,6 +61,8 @@ impl ReconciliationReport {
         binding: &super::BoundModel,
         policy: &Policy,
         fingerprint: String,
+        scope_fingerprint: String,
+        input_fingerprint: String,
         contracts: u32,
         counters: Vec<Counter>,
     ) -> Self {
@@ -67,7 +74,7 @@ impl ReconciliationReport {
             FixtureResult::Satisfied
         };
         Self {
-            format_version: 1,
+            format_version: 2,
             policy: PolicyIdentity {
                 name: policy.name().into(),
                 revision: policy.revision().to_string(),
@@ -80,6 +87,8 @@ impl ReconciliationReport {
                 fingerprint: binding.fingerprint.clone(),
             },
             definition_fingerprint: fingerprint,
+            scope_fingerprint,
+            input_fingerprint,
             status: "evaluated",
             comparison,
             coverage: "retained_indexed_prefix",

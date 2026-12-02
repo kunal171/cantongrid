@@ -1,4 +1,5 @@
 //! Read-only exact per-contract checks over one complete retained indexed prefix and active model.
+mod fingerprint;
 mod report;
 use super::{BoundModel, installed, relationships::active};
 use crate::{Store, StoreError, journal::stream_key, source_position::PqsPosition};
@@ -85,7 +86,7 @@ impl Store {
             let preflight = policy
                 .preflight_model(&binding.namespace, &model.model)
                 .map_err(|_| StoreError::ModelQuery)?;
-            let (contracts, counters) = evaluate(&mut tx, &key, &allowed, &model, policy)?;
+            let (contracts, counters, inputs) = evaluate(&mut tx, &key, &allowed, &model, policy)?;
             // Recheck on both sides of COMMIT so a completed read cannot outlive its source evidence.
             if parties(plan, caller, lease)? != allowed {
                 return Err(StoreError::Authorization);
@@ -98,6 +99,11 @@ impl Store {
                 binding,
                 policy,
                 preflight.fingerprint().into(),
+                {
+                    let (source, network, generation) = plan.context().identity();
+                    fingerprint::scope(source, network, generation, &allowed)
+                },
+                inputs,
                 contracts,
                 counters,
             ))
@@ -114,13 +120,15 @@ impl Store {
 }
 
 /// Bound the canonical set before model filtering; dropping a missing projection must not hide a liability.
+/// Also returns the input fingerprint: a hash of every evaluated contract ID and its expected row,
+/// in contract order. Contract IDs make it infeasible to reverse; no position is hashed.
 fn evaluate(
     tx: &mut Transaction<'_>,
     key: &str,
     parties: &[String],
     model: &installed::Installed,
     policy: &Policy,
-) -> Result<(u32, Vec<Counter>), StoreError> {
+) -> Result<(u32, Vec<Counter>, String), StoreError> {
     let template =
         serde_json::to_value(&model.model.template).map_err(|_| StoreError::ModelCorrupt)?;
     let bound = MAX_INPUTS + 1;
@@ -139,6 +147,7 @@ fn evaluate(
     let rows = tx.query("SELECT contract_id,payload FROM cantongrid.contracts WHERE stream_key=$1 AND active AND template=$2 ORDER BY contract_id COLLATE \"C\" LIMIT $3", &[&key,&template,&bound])?;
     let mut counters: Vec<Counter> = policy.check_names().map(|_| Counter::default()).collect();
     let mut selected = 0;
+    let mut inputs = fingerprint::Inputs::new();
     for row in rows {
         let contract: String = row.get(0);
         let Value::RawJson(payload) =
@@ -166,6 +175,7 @@ fn evaluate(
             if !same {
                 return Err(StoreError::ReconciliationUnavailable);
             }
+            inputs.add(&contract, &encoded);
             let findings = policy.evaluate_fixture(&encoded);
             for (counter, finding) in counters.iter_mut().zip(findings.checks()) {
                 counter.add(finding.fixture_comparison);
@@ -177,7 +187,7 @@ fn evaluate(
     if selected == 0 || i64::from(selected) != projected {
         return Err(StoreError::ReconciliationUnavailable);
     }
-    Ok((selected, counters))
+    Ok((selected, counters, inputs.finish()))
 }
 
 #[cfg(test)]
