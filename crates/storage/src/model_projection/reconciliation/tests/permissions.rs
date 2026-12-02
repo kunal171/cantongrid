@@ -1,8 +1,23 @@
-//! Permission changes between two runs must never look like a change in the checked state.
+//! What happens when permissions change between two reconciliation runs.
+//!
+//! Setup in every test: two parties, A and B. Party A owns a contract that passes the check.
+//! Party B owns one that fails it (its backing is one decimal place short).
+//!
+//! Each test prints its steps. Cargo shows them when a test fails, or always with
+//! `-- --nocapture`.
 use super::*;
 use cantongrid_core::config::SourceContext;
 
-/// Only party A's balanced contract, or both it and party B's violating one.
+/// The test's title, on its own line under cargo's test name.
+fn title(text: &str) {
+    println!("\n  {text}");
+}
+/// One line of the test's story, shown on failure or with `--nocapture`.
+fn step(text: &str) {
+    println!("  - {text}");
+}
+
+/// Party A's passing contract, plus party B's failing one if asked.
 fn contracts(s: &Scenario, include_violation: bool) -> Batch {
     let mut initial = batch(
         s,
@@ -17,7 +32,7 @@ fn contracts(s: &Scenario, include_violation: bool) -> Batch {
     }
     initial
 }
-/// A contract only party B witnesses, one decimal place short of its backing requirement.
+/// Party B's failing contract: its backing is one decimal place short.
 fn violation(s: &Scenario, boundary: i64, snapshot: bool) -> Batch {
     batch(
         s,
@@ -28,7 +43,7 @@ fn violation(s: &Scenario, boundary: i64, snapshot: bool) -> Batch {
         "B",
     )
 }
-/// Archive party B's contract, a real state change under unchanged permissions.
+/// Archive party B's failing contract. The data changes; permissions don't.
 fn archive_violation(s: &Scenario) -> Batch {
     let mut later = violation(s, 20, false);
     later.events[0].id = "archive-violated".into();
@@ -36,7 +51,8 @@ fn archive_violation(s: &Scenario) -> Batch {
     later.events[0].action = Action::ArchiveByPriorContract;
     later
 }
-/// Read with explicit caller and source party sets instead of the full configured scope.
+/// Run the check as a caller with `caller_parties`, while the service's source rights
+/// cover `source_parties`.
 fn read_as(
     s: &Scenario,
     binding: &BoundModel,
@@ -54,72 +70,112 @@ fn read_as(
         .map(|r| serde_json::to_value(r).unwrap())
 }
 
-/// Changing either side denies the run; unchanged state gives the same report after restoration.
+/// Take access away, then give it back. Every reduced run is refused, and once access
+/// is back the report is exactly the same as before.
 #[test]
 #[ignore = "requires owned PostgreSQL; synthetic source authority; run serially"]
 fn narrowing_then_restoring_permissions_returns_the_identical_report() {
+    title("Take access away, then give it back");
     let s = scenario();
     s.open()
         .apply_authorized(&s.plans[0], &contracts(&s, true), &authority(&s))
         .unwrap();
     let binding = bind(&s);
+    step("with full access to A and B, the report shows B's failing contract");
     let before = read(&s, &binding).unwrap();
-    assert_eq!(before["comparison"], "violated");
+    assert_eq!(
+        before["comparison"], "violated",
+        "with full access, the report should show B's failing contract"
+    );
     for narrow in [&["A"][..], &["B"][..]] {
         for (caller_parties, source_parties) in
             [(narrow, &["A", "B"][..]), (&["A", "B"][..], narrow)]
         {
+            step(&format!(
+                "caller sees {caller_parties:?}, source rights cover {source_parties:?}: refused"
+            ));
             assert_eq!(
                 read_as(&s, &binding, caller_parties, source_parties).unwrap_err(),
-                StoreError::Authorization
+                StoreError::Authorization,
+                "caller {caller_parties:?} with source {source_parties:?} must be refused"
             );
-            assert_eq!(read(&s, &binding).unwrap(), before);
+            step("full access again: same report as before");
+            assert_eq!(
+                read(&s, &binding).unwrap(),
+                before,
+                "after access comes back, the report must not change"
+            );
         }
     }
-    // Source rights wider than the configured scope are not accepted either.
+    step("source rights cover more parties than configured (A, B, C): refused");
     assert_eq!(
         read_as(&s, &binding, &["A", "B"], &["A", "B", "C"]).unwrap_err(),
-        StoreError::Authorization
+        StoreError::Authorization,
+        "source rights wider than the configured parties must be refused"
     );
-    assert_eq!(read(&s, &binding).unwrap(), before);
+    assert_eq!(
+        read(&s, &binding).unwrap(),
+        before,
+        "after access comes back, the report must not change"
+    );
 }
 
-/// A violation arriving during reduced access is neither leaked nor lost.
+/// A failing contract appears while the caller has less access. It isn't shown during
+/// that time, the refusal looks the same as before it appeared, and it shows up once
+/// access is back.
 #[test]
 #[ignore = "requires owned PostgreSQL; synthetic source authority; run serially"]
 fn violation_while_narrowed_is_reported_only_after_access_returns() {
+    title("A failing contract arrives while access is reduced");
     let s = scenario();
     s.open()
         .apply_authorized(&s.plans[0], &contracts(&s, false), &authority(&s))
         .unwrap();
     let binding = bind(&s);
-    assert_eq!(read(&s, &binding).unwrap()["comparison"], "satisfied");
-    let denied = || {
+    step("only A's passing contract exists: the report passes");
+    assert_eq!(
+        read(&s, &binding).unwrap()["comparison"],
+        "satisfied",
+        "with only A's passing contract, the report should pass"
+    );
+    let refused = || {
         for (caller_parties, source_parties) in
             [(&["A"][..], &["A", "B"][..]), (&["A", "B"][..], &["A"][..])]
         {
             assert_eq!(
                 read_as(&s, &binding, caller_parties, source_parties).unwrap_err(),
-                StoreError::Authorization
+                StoreError::Authorization,
+                "caller {caller_parties:?} with source {source_parties:?} must be refused"
             );
         }
     };
-    denied();
+    step("access reduced to A only: refused");
+    refused();
+    step("B's failing contract arrives while access is reduced");
     s.open()
         .apply_authorized(&s.plans[0], &violation(&s, 20, false), &authority(&s))
         .unwrap();
-    // The denial is the same whether or not a hidden violation exists.
-    denied();
+    step("still refused, in exactly the same way, so nothing leaks");
+    refused();
+    step("full access again: the failing contract is reported");
     let after = read(&s, &binding).unwrap();
-    assert_eq!(after["comparison"], "violated");
-    assert_eq!(after["contracts"], "2");
-    assert_eq!(after["checks"][0]["violated"], "1");
+    assert_eq!(
+        after["comparison"], "violated",
+        "once access is back, the new failing contract must be reported"
+    );
+    assert_eq!(after["contracts"], "2", "both contracts must be counted");
+    assert_eq!(
+        after["checks"][0]["violated"], "1",
+        "exactly one contract should fail"
+    );
 }
 
-/// Changing the party set inside one generation cannot reuse the progress stored for the old set.
+/// Changing which parties are tracked, without starting a new source generation, can't
+/// reuse the progress saved for the old party set.
 #[test]
 #[ignore = "requires owned PostgreSQL; synthetic source authority; run serially"]
 fn changed_party_scope_cannot_reuse_stored_progress() {
+    title("Tracked parties change without a new source generation");
     let mut s = scenario();
     s.open()
         .apply_authorized(&s.plans[0], &contracts(&s, true), &authority(&s))
@@ -128,55 +184,80 @@ fn changed_party_scope_cannot_reuse_stored_progress() {
     let before = read(&s, &binding).unwrap();
     let full = s.plans[0].clone();
     for parties in [&["A"][..], &["A", "B", "C"][..]] {
+        step(&format!(
+            "tracked parties changed to {parties:?}: saved progress is refused"
+        ));
         s.plans[0] = scoped(&s, full.context().clone(), parties);
         let grants = lease(&s.plans[0], parties.to_vec());
         assert_eq!(
             s.open().checkpoint(&s.plans[0]).unwrap_err(),
-            StoreError::PlanChanged
+            StoreError::PlanChanged,
+            "progress saved for A and B must not be reused for {parties:?}"
         );
-        // The authorization itself is complete for the new scope, so only stored progress refuses.
+        // Access is complete for the new party set, so only the saved progress refuses.
         assert_eq!(
             read_as(&s, &binding, parties, parties).unwrap_err(),
-            StoreError::ReconciliationUnavailable
+            StoreError::ReconciliationUnavailable,
+            "the check must be unavailable for {parties:?}, not run on old progress"
         );
         assert_eq!(
             s.open()
                 .apply_authorized(&s.plans[0], &violation(&s, 20, false), &grants)
                 .unwrap_err(),
-            StoreError::PlanChanged
+            StoreError::PlanChanged,
+            "new data for {parties:?} must not be added on top of old progress"
         );
     }
+    step("tracked parties back to A and B: same report as before");
     s.plans[0] = full;
-    assert_eq!(read(&s, &binding).unwrap(), before);
+    assert_eq!(
+        read(&s, &binding).unwrap(),
+        before,
+        "with the original parties, the report must not change"
+    );
 }
 
-/// Known limitation, pinned deliberately: a report records neither its party scope nor its snapshot,
-/// so a state change and a scope change can produce byte-identical reports. When reports bind
-/// that evidence, the final assertion must become an inequality.
+/// KNOWN GAP, pinned on purpose. A report doesn't say which parties or data snapshot it
+/// used. So "the failing contract was archived" and "the parties changed so the failing
+/// contract is no longer seen" give the exact same report.
+///
+/// When reports carry a scope and a snapshot fingerprint, change the last assert to
+/// `assert_ne!`.
 #[test]
 #[ignore = "requires owned PostgreSQL; synthetic source authority; run serially"]
 fn reports_do_not_yet_distinguish_a_state_change_from_a_scope_change() {
+    title("KNOWN GAP: two different causes give the same report");
     let mut s = scenario();
     s.open()
         .apply_authorized(&s.plans[0], &contracts(&s, true), &authority(&s))
         .unwrap();
     let binding = bind(&s);
-    assert_eq!(read(&s, &binding).unwrap()["comparison"], "violated");
-    // First cause: the violating contract is archived while both parties stay in scope.
+    step("start: the report shows B's failing contract");
+    assert_eq!(
+        read(&s, &binding).unwrap()["comparison"],
+        "violated",
+        "at the start, the report should show B's failing contract"
+    );
+    step("case 1: B's failing contract is archived; A and B are still tracked");
     s.open()
         .apply_authorized(&s.plans[0], &archive_violation(&s), &authority(&s))
         .unwrap();
     let state_changed = read(&s, &binding).unwrap();
-    // Second cause: a new generation selects only A, and B's contract was never in its scope.
+    step("case 2: a new source generation tracks only A, so B's contract is never seen");
     let (source, network, generation) = s.plans[0].context().identity();
     let next = SourceContext::new(source.into(), network.into(), generation + 1).unwrap();
     let narrowed = scoped(&s, next, &["A"]);
     // Keep the original plan in the scenario so both streams are cleaned up.
     s.plans.insert(0, narrowed);
-    assert_eq!(s.open().checkpoint(&s.plans[0]).unwrap(), None);
+    assert_eq!(
+        s.open().checkpoint(&s.plans[0]).unwrap(),
+        None,
+        "the new generation must start with no saved progress"
+    );
     assert_eq!(
         read_as(&s, &binding, &["A"], &["A"]).unwrap_err(),
-        StoreError::ReconciliationUnavailable
+        StoreError::ReconciliationUnavailable,
+        "before any data arrives, the new generation has no report"
     );
     let grants = lease(&s.plans[0], vec!["A"]);
     s.open()
@@ -193,11 +274,19 @@ fn reports_do_not_yet_distinguish_a_state_change_from_a_scope_change() {
         )
         .unwrap();
     let scope_changed = read_as(&s, &binding, &["A"], &["A"]).unwrap();
-    assert_eq!(scope_changed["comparison"], "satisfied");
-    assert_eq!(state_changed.to_string(), scope_changed.to_string());
+    assert_eq!(
+        scope_changed["comparison"], "satisfied",
+        "tracking only A, the report should pass"
+    );
+    step("the two reports are identical: this is the known gap");
+    assert_eq!(
+        state_changed.to_string(),
+        scope_changed.to_string(),
+        "the reports now differ: if reports carry scope and snapshot, flip this to assert_ne!"
+    );
 }
 
-/// Same template and source evidence, with a different party set or generation.
+/// The same template and source, with a different party set or generation.
 fn scoped(s: &Scenario, context: SourceContext, parties: &[&str]) -> Plan {
     Plan::pqs(
         context,

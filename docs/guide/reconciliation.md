@@ -168,4 +168,5 @@ cargo +1.100.0 test -p cantongrid-cli --test runtime --locked reconciliation -- 
 python3 scripts/dev.py storage stop
 ```
 The first command checks storage directly; the second runs the same changes
-over REST and GraphQL against a running service.
+over REST and GraphQL against a running service. Each test prints its steps
+when it fails; add `--nocapture` after `--ignored` to see them every time.
