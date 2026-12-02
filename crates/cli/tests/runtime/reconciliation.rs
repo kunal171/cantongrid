@@ -48,10 +48,12 @@ fn reconciliation_transports_pin_policies_and_fail_closed_on_scope_or_state_chan
     };
     let count = barrier.count.clone();
     let action = barrier.action.clone();
+    let source_rights = source_parties(&["A", "B"]);
     let (url, source_thread) = source_with_hook(
         stop.clone(),
         allowed.clone(),
         healthy.clone(),
+        source_rights.clone(),
         move |head| {
             if head.starts_with("GET /v2/users/source-reader ") {
                 let ordinal = count.fetch_add(1, Ordering::SeqCst) + 1;
@@ -309,6 +311,7 @@ fn reconciliation_transports_pin_policies_and_fail_closed_on_scope_or_state_chan
             grants: &grants,
             config: &config,
             allowed: &allowed,
+            source_rights: &source_rights,
             barrier: &barrier,
         },
         || {

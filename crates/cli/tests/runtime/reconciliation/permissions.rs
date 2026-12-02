@@ -11,6 +11,7 @@ pub(super) struct Fixture<'a> {
     pub grants: &'a Json,
     pub config: &'a Json,
     pub allowed: &'a AtomicBool,
+    pub source_rights: &'a Mutex<Vec<&'static str>>,
     pub barrier: &'a Barrier,
 }
 impl Fixture<'_> {
@@ -108,6 +109,13 @@ pub(super) fn exercise(f: &Fixture<'_>, violate: impl FnOnce(), archive: impl Fn
     f.allowed.store(false, Ordering::Relaxed);
     f.denied(503);
     f.allowed.store(true, Ordering::Relaxed);
+    assert_eq!(f.report(), before);
+    // The service keeps source rights, but for a different party set: fewer, then more.
+    for parties in [&["A"][..], &["A", "B", "C"][..]] {
+        *f.source_rights.lock().unwrap() = parties.to_vec();
+        f.denied(503);
+    }
+    *f.source_rights.lock().unwrap() = vec!["A", "B"];
     assert_eq!(f.report(), before);
     // A configured party set that no longer matches the source rights is refused before any lookup.
     let mut narrowed = f.config.clone();
