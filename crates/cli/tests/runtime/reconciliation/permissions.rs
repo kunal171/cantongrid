@@ -108,6 +108,13 @@ pub(super) fn exercise(f: &Fixture<'_>, violate: impl FnOnce(), archive: impl Fn
         before["comparison"], "satisfied",
         "at the start, the report should pass"
     );
+    for field in ["scopeFingerprint", "inputFingerprint"] {
+        let value = before[field].as_str().unwrap_or_default();
+        assert!(
+            value.len() == 64 && value.bytes().all(|b| b.is_ascii_hexdigit()),
+            "{field} should be a 64-character hex SHA-256, got {value:?}"
+        );
+    }
 
     for (i, narrow) in [["A"], ["B"]].iter().enumerate() {
         step(&format!("caller reduced to {narrow:?}: 403"));

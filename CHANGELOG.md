@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Reconciliation reports are format version 2 with `scopeFingerprint` (source,
+  network, generation, parties) and `inputFingerprint` (evaluated contracts and
+  rows), on REST and GraphQL, so a fixed violation and a narrowed scope that
+  hides it no longer give the same report. No migration or new dependency.
+
 ## 0.5.0-alpha.2 — 2026-11-24
 
 - Add an optional bounded operator manifest pinning policies to exact model revisions.

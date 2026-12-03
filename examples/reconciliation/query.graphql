@@ -13,6 +13,8 @@ query Reconcile($name: String!) {
       fingerprint
     }
     definitionFingerprint
+    scopeFingerprint
+    inputFingerprint
     status
     comparison
     coverage

@@ -217,32 +217,51 @@ fn changed_party_scope_cannot_reuse_stored_progress() {
     );
 }
 
-/// KNOWN GAP, pinned on purpose. A report doesn't say which parties or data snapshot it
-/// used. So "the failing contract was archived" and "the parties changed so the failing
-/// contract is no longer seen" give the exact same report.
-///
-/// When reports carry a scope and a snapshot fingerprint, change the last assert to
-/// `assert_ne!`.
+/// Two different causes of a passing report can now be told apart. Archiving the failing
+/// contract keeps the scope fingerprint and changes the input fingerprint. Tracking fewer
+/// parties changes the scope fingerprint.
 #[test]
 #[ignore = "requires owned PostgreSQL; synthetic source authority; run serially"]
-fn reports_do_not_yet_distinguish_a_state_change_from_a_scope_change() {
-    title("KNOWN GAP: two different causes give the same report");
+fn reports_distinguish_a_state_change_from_a_scope_change() {
+    title("A fixed problem and a hidden problem give different reports");
     let mut s = scenario();
     s.open()
         .apply_authorized(&s.plans[0], &contracts(&s, true), &authority(&s))
         .unwrap();
     let binding = bind(&s);
     step("start: the report shows B's failing contract");
+    let start = read(&s, &binding).unwrap();
     assert_eq!(
-        read(&s, &binding).unwrap()["comparison"],
-        "violated",
+        start["comparison"], "violated",
         "at the start, the report should show B's failing contract"
     );
+    for field in ["scopeFingerprint", "inputFingerprint"] {
+        let value = start[field].as_str().unwrap_or_default();
+        assert!(
+            value.len() == 64 && value.bytes().all(|b| b.is_ascii_hexdigit()),
+            "{field} should be a 64-character hex SHA-256, got {value:?}"
+        );
+    }
+
     step("case 1: B's failing contract is archived; A and B are still tracked");
     s.open()
         .apply_authorized(&s.plans[0], &archive_violation(&s), &authority(&s))
         .unwrap();
     let state_changed = read(&s, &binding).unwrap();
+    assert_eq!(
+        state_changed["comparison"], "satisfied",
+        "with B's failing contract archived, the report should pass"
+    );
+    step("result: same scope fingerprint, new input fingerprint, so the data changed");
+    assert_eq!(
+        state_changed["scopeFingerprint"], start["scopeFingerprint"],
+        "the tracked parties didn't change, so the scope fingerprint must not change"
+    );
+    assert_ne!(
+        state_changed["inputFingerprint"], start["inputFingerprint"],
+        "a contract was archived, so the input fingerprint must change"
+    );
+
     step("case 2: a new source generation tracks only A, so B's contract is never seen");
     let (source, network, generation) = s.plans[0].context().identity();
     let next = SourceContext::new(source.into(), network.into(), generation + 1).unwrap();
@@ -278,11 +297,16 @@ fn reports_do_not_yet_distinguish_a_state_change_from_a_scope_change() {
         scope_changed["comparison"], "satisfied",
         "tracking only A, the report should pass"
     );
-    step("the two reports are identical: this is the known gap");
-    assert_eq!(
-        state_changed.to_string(),
-        scope_changed.to_string(),
-        "the reports now differ: if reports carry scope and snapshot, flip this to assert_ne!"
+    step("result: new scope fingerprint, so the report covers different parties");
+    assert_ne!(
+        scope_changed["scopeFingerprint"], start["scopeFingerprint"],
+        "fewer tracked parties must change the scope fingerprint"
+    );
+
+    step("both reports pass, but they are no longer identical");
+    assert_ne!(
+        state_changed, scope_changed,
+        "a fixed problem and a hidden problem must give different reports"
     );
 }
 

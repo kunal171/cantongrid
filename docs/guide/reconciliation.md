@@ -83,8 +83,9 @@ and `checks`.
   stale, or a changed binding. There are no partial counts in that case.
 
 ```json
-{ "status": "evaluated", "comparison": "satisfied", "coverage": "retained_indexed_prefix",
-  "completeWithinConfiguredScope": true, "contracts": "2",
+{ "formatVersion": 2, "status": "evaluated", "comparison": "satisfied",
+  "coverage": "retained_indexed_prefix", "completeWithinConfiguredScope": true,
+  "scopeFingerprint": "9f6a…fcdb", "inputFingerprint": "41cf…156f", "contracts": "2",
   "checks": [{ "name": "collateral_backing", "satisfied": "2", "violated": "0", "unavailable": "0" }] }
 ```
 
@@ -92,6 +93,20 @@ and `checks`.
   Otherwise any violation wins.
 - **What's left out:** reports never include offsets, contract IDs, payloads or
   values, so keep configured names free of secrets.
+- **Fingerprints (format version 2):** both are SHA-256 in lowercase hex.
+  - `scopeFingerprint` covers the source, network, generation and party set.
+  - `inputFingerprint` covers the evaluated contract IDs and their expected rows.
+    No ledger position is hashed, and contract IDs make it infeasible to reverse.
+
+**Comparing two reports.**
+
+| Scope fingerprint | Input fingerprint | Meaning |
+| --- | --- | --- |
+| same | same | Same parties, same data |
+| same | different | Same parties, the data changed |
+| different | any | Different parties or generation; compare with care |
+
+So a fixed violation and a narrowed scope that hides it no longer look the same.
 
 ## API (0.5.0-alpha.2)
 
@@ -154,10 +169,8 @@ Nothing from an earlier run is reused.
 A known alias, an unknown alias and `GET /v1/reconciliation` return the same
 body while denied, so a denied caller can't probe what exists.
 
-**Known gap.** A report doesn't record its party scope or snapshot. An archived
-violation and a narrowed scope that leaves it out can give identical reports.
-`reports_do_not_yet_distinguish_a_state_change_from_a_scope_change` pins this;
-it should fail once reports carry a scope and a snapshot fingerprint.
+An archived violation and a narrowed scope that hides it give different reports:
+`reports_distinguish_a_state_change_from_a_scope_change` checks this.
 
 **Run the tests.**
 ```bash
