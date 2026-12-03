@@ -43,7 +43,7 @@ use std::{
     path::PathBuf,
     process::{Child, Command, Stdio},
     sync::{
-        Arc,
+        Arc, Mutex,
         atomic::{AtomicBool, Ordering},
     },
     thread,
@@ -89,7 +89,12 @@ fn source(
     allowed: Arc<AtomicBool>,
     healthy: Arc<AtomicBool>,
 ) -> (String, thread::JoinHandle<()>) {
-    source_with_hook(stop, allowed, healthy, |_| {})
+    source_with_hook(stop, allowed, healthy, source_parties(&["A", "B"]), |_| {})
+}
+
+/// The parties the fake source grants `CanReadAs`; tests may replace them between requests.
+fn source_parties(parties: &[&'static str]) -> Arc<Mutex<Vec<&'static str>>> {
+    Arc::new(Mutex::new(parties.to_vec()))
 }
 
 /// A local test barrier changes mock policy during a current grant request; production has no hook.
@@ -97,6 +102,7 @@ fn source_with_hook(
     stop: Arc<AtomicBool>,
     allowed: Arc<AtomicBool>,
     healthy: Arc<AtomicBool>,
+    parties: Arc<Mutex<Vec<&'static str>>>,
     on_request: impl Fn(&str) + Send + 'static,
 ) -> (String, thread::JoinHandle<()>) {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
@@ -134,10 +140,13 @@ fn source_with_hook(
             } else if !allowed.load(Ordering::Relaxed) {
                 (403, json!({}))
             } else if head.starts_with("GET /v2/users/source-reader/rights ") {
-                (
-                    200,
-                    json!({"rights":[{"kind":{"CanReadAs":{"value":{"party":"A"}}}},{"kind":{"CanReadAs":{"value":{"party":"B"}}}}]}),
-                )
+                let rights: Vec<Json> = parties
+                    .lock()
+                    .unwrap()
+                    .iter()
+                    .map(|party| json!({"kind":{"CanReadAs":{"value":{"party":party}}}}))
+                    .collect();
+                (200, json!({ "rights": rights }))
             } else if head.starts_with("GET /v2/users/source-reader ") {
                 (
                     200,

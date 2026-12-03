@@ -4,6 +4,9 @@ use super::*;
 use cantongrid_models::{Catalog, reconciliation::Policy};
 use std::sync::{Mutex, atomic::AtomicUsize};
 
+#[path = "reconciliation/permissions.rs"]
+mod permissions;
+
 /// Only the synthetic source thread can execute these owned-fixture actions.
 type HookAction = Box<dyn FnOnce() + Send>;
 /// Arm one callback on the final source refresh after an evaluation has completed.
@@ -45,10 +48,12 @@ fn reconciliation_transports_pin_policies_and_fail_closed_on_scope_or_state_chan
     };
     let count = barrier.count.clone();
     let action = barrier.action.clone();
+    let source_rights = source_parties(&["A", "B"]);
     let (url, source_thread) = source_with_hook(
         stop.clone(),
         allowed.clone(),
         healthy.clone(),
+        source_rights.clone(),
         move |head| {
             if head.starts_with("GET /v2/users/source-reader ") {
                 let ordinal = count.fetch_add(1, Ordering::SeqCst) + 1;
@@ -270,6 +275,63 @@ fn reconciliation_transports_pin_policies_and_fail_closed_on_scope_or_state_chan
             assert!(!text.contains(marker));
         }
     }
+    let apply = |boundary: i64, id: &str, witnesses: BTreeSet<PartyId>, action: Action| {
+        Store::open_env("CANTONGRID_DESTINATION_URL")
+            .unwrap()
+            .apply_authorized(
+                &plan,
+                &Batch {
+                    context: context.clone(),
+                    position: json!({"snapshot":false,"boundary":boundary,"through":boundary,"offset":boundary,"pk":i64::MAX})
+                        .to_string(),
+                    events: vec![Event {
+                        id: id.into(),
+                        contract: "private-violated-contract".into(),
+                        template: model.template.clone(),
+                        witnesses,
+                        observed_at_micros: 2,
+                        ledger_at_micros: None,
+                        origin: Some(cantongrid_core::lifecycle::Origin {
+                            offset: boundary,
+                            snapshot_observation: false,
+                        }),
+                        action,
+                    }],
+                },
+                &lease(),
+            )
+            .unwrap();
+    };
+    permissions::exercise(
+        &permissions::Fixture {
+            rt: &rt,
+            base: &base,
+            token: &ab,
+            root: &root,
+            grants: &grants,
+            config: &config,
+            allowed: &allowed,
+            source_rights: &source_rights,
+            barrier: &barrier,
+        },
+        || {
+            let violation = json!({"private_balances":{"free":"0.1","locked":"0.1999999999","payout":"0.1","contracts":"3"}});
+            apply(
+                12,
+                "private-violation-create",
+                [party("B")].into(),
+                Action::Create(Value::RawJson(violation.to_string())),
+            );
+        },
+        || {
+            apply(
+                14,
+                "private-violation-archive",
+                [].into(),
+                Action::ArchiveByPriorContract,
+            );
+        },
+    );
     for unsupported in [
         json!({"parties":["A","B"]}),
         json!({"policy":{}}),

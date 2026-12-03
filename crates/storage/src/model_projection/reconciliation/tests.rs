@@ -360,6 +360,7 @@ fn projection_missing_drift_and_extra_rows_fail_without_partial_counts() {
 mod arithmetic;
 mod concurrency;
 mod coverage;
+mod permissions;
 
 /// Indexed checks must use projected schemas and matching source contexts, regardless of valid fixture math.
 #[test]
