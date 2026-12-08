@@ -32,7 +32,7 @@ pub(crate) fn decimal(text: &str, scale: u8) -> Result<Decimal, ModelError> {
 }
 
 /// Render the integer coefficient with its fixed decimal point; validate the Daml bound.
-fn fixed(coefficient: i128, scale: u8) -> Result<Decimal, ModelError> {
+pub(crate) fn fixed(coefficient: i128, scale: u8) -> Result<Decimal, ModelError> {
     let mut digits = coefficient.unsigned_abs().to_string();
     let decimal = if scale == 0 {
         digits
@@ -60,7 +60,7 @@ fn fixed(coefficient: i128, scale: u8) -> Result<Decimal, ModelError> {
 }
 
 /// Convert validated fixed-scale text to its integer coefficient; `1.20` becomes `120`.
-fn coefficient(decimal: &Decimal) -> Result<i128, ModelError> {
+pub(crate) fn coefficient(decimal: &Decimal) -> Result<i128, ModelError> {
     decimal
         .decimal
         .replace('.', "")
