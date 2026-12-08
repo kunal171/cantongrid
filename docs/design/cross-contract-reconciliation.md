@@ -1,6 +1,6 @@
 # v0.5 plan: cross-contract financial reconciliation
 
-**Status:** approved (2026-12-08, S1 complete with Q1–Q5 recommendations accepted); S2 offline grouped evaluator in progress.
+**Status:** approved (2026-12-08, S1 complete with Q1–Q5 recommendations accepted; S2 offline grouped evaluator complete); S3 multi-model preflight next.
 **Baseline:** `main` at `b9be309` (PR #43, report format v2 fingerprints), crates at `0.5.0-alpha.2`, migrations 001–012.
 **Input:** the CantonGrid roadmap brief of 26 November 2026. Where the brief and the
 repository disagree, this plan follows the repository and says so.
