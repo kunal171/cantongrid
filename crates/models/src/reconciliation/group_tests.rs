@@ -678,4 +678,20 @@ fn covers_count_at_least_one_extreme_tolerance_and_fixture_ambiguities() {
     // 4096 total contracts across 4 inputs (1024 each) OK; 4097th contract across 4 inputs impossible without exceeding 1024 per input? Wait: 4 * 1024 = 4096 = MAX_TOTAL_CONTRACTS!
     // Check budget invariant: preflight_model rejects v2 and v1 evaluate_fixture rejects v2.
     assert!(extreme_policy.evaluate_fixture("{}").checks()[0].error_code == Some("definition"));
+
+    // Packaged grouped example passes offline evaluation while staying explicitly unverified.
+    let pkg_policy = Policy::parse(include_str!(
+        "../../assets/reconciliation/grouped-supply-policy.json"
+    ))
+    .unwrap();
+    let pkg_report = pkg_policy.evaluate_grouped_fixture(include_str!(
+        "../../assets/reconciliation/grouped-supply-fixture.json"
+    ));
+    assert_eq!(pkg_report.comparison(), FixtureResult::Satisfied);
+    assert_eq!(pkg_report.groups(), "2");
+    assert_eq!(pkg_report.checks()[0].satisfied, "2");
+    assert_eq!(
+        serde_json::to_value(&pkg_report).unwrap()["status"],
+        "unverified"
+    );
 }
