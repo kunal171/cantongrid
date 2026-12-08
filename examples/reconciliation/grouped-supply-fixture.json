@@ -1,0 +1,35 @@
+{
+  "inputs": {
+    "reserves": [
+      {
+        "operator": "synthetic_operator",
+        "marketId": "market_1",
+        "completeSets": "10.5000000000"
+      },
+      {
+        "operator": "synthetic_operator",
+        "marketId": "market_2",
+        "completeSets": "0.0000000000"
+      }
+    ],
+    "lots": [
+      {
+        "operator": "synthetic_operator",
+        "marketId": "market_1",
+        "yes": "6.2500000000"
+      },
+      {
+        "operator": "synthetic_operator",
+        "marketId": "market_1",
+        "yes": "1.2500000000"
+      }
+    ],
+    "asks": [
+      {
+        "ownerOperator": "synthetic_operator",
+        "market": "market_1",
+        "quantity": "3.0000000000"
+      }
+    ]
+  }
+}

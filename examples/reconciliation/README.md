@@ -8,6 +8,8 @@ export PATH="$PWD/target/debug:$PATH"
 cantongrid reconcile validate examples/reconciliation/backing-policy.json
 cantongrid reconcile evaluate examples/reconciliation/backing-policy.json examples/reconciliation/backing-fixture.json
 cantongrid reconcile evaluate examples/reconciliation/supply-policy.json examples/reconciliation/supply-fixture.json
+cantongrid reconcile validate examples/reconciliation/grouped-supply-policy.json
+cantongrid reconcile evaluate examples/reconciliation/grouped-supply-policy.json examples/reconciliation/grouped-supply-fixture.json
 ```
 
 These are synthetic inputs, unrelated to deployed contract schemas or actual funds:
@@ -16,6 +18,7 @@ These are synthetic inputs, unrelated to deployed contract schemas or actual fun
 | --- | --- | --- |
 | [Collateral backing](backing-policy.json) | `free + locked >= payout × contracts` | `0.1 + 0.2 >= 0.1 × 3` |
 | [Supply conservation](supply-policy.json) | `issued = circulating + redeemed` | `10^19 = 9×10^18 + 10^18` |
+| [Grouped supply conservation (v2)](grouped-supply-policy.json) | `sum(yes) + sum(quantity) = sum(completeSets)` per group | `market_1: 7.5 + 3.0 = 10.5`, `market_2: 0 + 0 = 0` |
 
 All amounts are Numeric(10) strings; contract count is an Int64 string. Inputs must
 use one consistent asset/unit by developer convention. This slice does not verify

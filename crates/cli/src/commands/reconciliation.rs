@@ -12,6 +12,7 @@ pub fn run(action: &str, args: &[String]) -> Result<(), String> {
                 "operation": "reconciliation_policy_validation",
                 "policy": {
                     "name": policy.name(),
+                    "version": policy.version(),
                     "revision": policy.revision().to_string(),
                     "fingerprint": policy.fingerprint()
                 },
@@ -21,9 +22,20 @@ pub fn run(action: &str, args: &[String]) -> Result<(), String> {
         }
         ("evaluate", [path, fixture]) => {
             let policy = load(path)?;
-            let bytes = cantongrid_runtime::config::read(Path::new(fixture), 65536)?;
+            let max_bytes = if policy.version() == 2 {
+                16 * 1024 * 1024
+            } else {
+                65536
+            };
+            let bytes = cantongrid_runtime::config::read(Path::new(fixture), max_bytes)?;
             let payload = std::str::from_utf8(&bytes).map_err(|_| "invalid fixture encoding")?;
-            let report = policy.evaluate_fixture(payload);
+            let report = if policy.version() == 2 {
+                serde_json::to_value(policy.evaluate_grouped_fixture(payload))
+                    .map_err(|_| "failed to serialize reconciliation report")?
+            } else {
+                serde_json::to_value(policy.evaluate_fixture(payload))
+                    .map_err(|_| "failed to serialize reconciliation report")?
+            };
             crate::print_json(&serde_json::json!({
                 "operation": "reconciliation_fixture_evaluation",
                 "report": report,
