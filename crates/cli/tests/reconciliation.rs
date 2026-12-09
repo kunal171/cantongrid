@@ -83,6 +83,10 @@ fn model_preflight_checks_the_selected_schema_without_installation_or_source_acc
         "synthetic_backing"
     );
     assert_eq!(diagnostic["preflight"]["status"], "schema_compatible");
+    assert_eq!(
+        diagnostic["preflight"]["fingerprint"],
+        "51170ae1b12f73f98e1df3b86e0ddd810adcc35d7fa0585901467ed58437cac8"
+    );
     assert_eq!(diagnostic["preflight"]["activeBindingChecked"], false);
     assert_eq!(diagnostic["sourceAccess"], "not_performed");
     assert_eq!(diagnostic["ledgerExecution"], "not_performed");
@@ -291,4 +295,80 @@ fn grouped_v2_cli_commands_evaluate_multi_input_fixtures_safely() {
         fs::read_to_string(s.0.join("grouped-fixture.json")).unwrap(),
         fixture_text
     );
+}
+
+/// Grouped preflight reads explicit local bindings and rejects duplicate keys and unsupported shapes.
+#[test]
+fn grouped_preflight_uses_strict_bindings_and_keeps_v1_command_shape() {
+    let s = Scratch::new();
+    for (file, contents) in [
+        (
+            "grouped-policy.json",
+            include_str!("../assets/reconciliation/grouped-supply-policy.json"),
+        ),
+        (
+            "grouped-models.json",
+            include_str!("../assets/reconciliation/grouped-supply-models.json"),
+        ),
+        (
+            "bindings.json",
+            include_str!("../assets/reconciliation/grouped-supply-bindings.json"),
+        ),
+    ] {
+        fs::write(s.0.join(file), contents).unwrap();
+    }
+    let args = [
+        "reconcile",
+        "preflight",
+        "grouped-policy.json",
+        "grouped-models.json",
+        "example-org",
+        "--bindings",
+        "bindings.json",
+    ];
+    let evaluated = s.run(&args);
+    assert!(
+        evaluated.status.success(),
+        "{}",
+        String::from_utf8_lossy(&evaluated.stderr)
+    );
+    let result: Json = serde_json::from_slice(&evaluated.stdout).unwrap();
+    assert_eq!(
+        result["operation"],
+        "reconciliation_grouped_model_preflight"
+    );
+    assert_eq!(
+        result["preflight"]["models"]["reserves"]["name"],
+        "market_reserves"
+    );
+    assert_eq!(result["preflight"]["referencedFields"]["asks"], 3);
+    assert_eq!(result["preflight"]["activeBindingChecked"], false);
+    assert_eq!(result["sourceAccess"], "not_performed");
+    assert_eq!(result["ledgerExecution"], "not_performed");
+
+    let mut wrong_version = args;
+    wrong_version[2] = "policy.json";
+    assert!(!s.run(&wrong_version).status.success());
+    let mut unexpected = args;
+    unexpected[5] = "--other";
+    assert!(!s.run(&unexpected).status.success());
+    for malformed in [
+        r#"{"lots":"private-selection","lots":"position_lots","reserves":"market_reserves","asks":"yes_sell_orders"}"#,
+        r#"{"lots":"private-selection","reserves":"market_reserves","asks":"yes_sell_orders"}"#,
+        r#"{"lots":1,"reserves":"market_reserves","asks":"yes_sell_orders"}"#,
+        r#"["position_lots","market_reserves","yes_sell_orders"]"#,
+    ] {
+        fs::write(s.0.join("bindings.json"), malformed).unwrap();
+        let rejected = s.run(&args);
+        assert!(!rejected.status.success());
+        assert!(rejected.stdout.is_empty());
+        let failure = String::from_utf8_lossy(&rejected.stderr);
+        for value in [
+            "private-selection",
+            "bindings.json",
+            "private-credential-sentinel",
+        ] {
+            assert!(!failure.contains(value));
+        }
+    }
 }

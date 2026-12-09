@@ -20,6 +20,7 @@ Usage:
   cantongrid reconcile validate <policy.json>
   cantongrid reconcile evaluate <policy.json> <fixture.json>
   cantongrid reconcile preflight <policy.json> <catalog.json> <namespace> <model>
+  cantongrid reconcile preflight <policy.json> <catalog.json> <namespace> --bindings <bindings.json>
   cantongrid inspect evaluate <models.json> <model-name> <payload.json>
   cantongrid inspect progress <runtime.json>
   cantongrid sync plan <old.dar> <new.dar> <models.json>

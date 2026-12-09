@@ -6,7 +6,7 @@ mod grouped;
 mod preflight;
 mod report;
 pub use definition::Policy;
-pub use preflight::ModelPreflight;
+pub use preflight::{GroupedModelPreflight, ModelPreflight};
 pub use report::{
     CheckFinding, FixtureResult, GroupedCheckFinding, GroupedReport, PolicyIdentity, Report,
 };
@@ -22,3 +22,6 @@ mod group_tests;
 
 #[cfg(test)]
 mod preflight_tests;
+
+#[cfg(test)]
+mod grouped_preflight_tests;

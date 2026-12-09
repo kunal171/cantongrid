@@ -1,6 +1,6 @@
 # Working on CantonGrid
 
-- Active task: cross-contract financial reconciliation (v0.5 S2 offline grouped evaluator),
+- Active task: cross-contract financial reconciliation (v0.5 S3 multi-model preflight),
   following `docs/design/cross-contract-reconciliation.md` and `docs/roadmap.md`.
   Keep work in small focused commits. Preserve v1 policy behavior and fingerprints,
   no floats, no new runtime dependencies, migrations, ledger writes or source-right changes.

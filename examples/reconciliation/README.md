@@ -47,7 +47,16 @@ cantongrid reconcile preflight examples/reconciliation/backing-policy.json examp
 
 This returns `schema_compatible` with `activeBindingChecked: false`; it does not
 check actual indexed contracts. The zero package ID is a placeholder, not a DAR.
-See the [preflight guide](../../docs/guide/reconciliation.md#results).
+For the grouped example, pass an alias-to-model map and a catalog containing all
+three selections.
+
+```sh
+cantongrid reconcile preflight examples/reconciliation/grouped-supply-policy.json \
+  examples/reconciliation/grouped-supply-models.json example-org \
+  --bindings examples/reconciliation/grouped-supply-bindings.json
+```
+
+See the [preflight guide](../../docs/guide/reconciliation.md#multi-model-preflight).
 
 The matching copies under crate `assets/reconciliation` keep registry-package
 tests self-contained. `scripts/dev.py release check` checks them against these
