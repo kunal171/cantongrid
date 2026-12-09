@@ -1,0 +1,5 @@
+{
+  "reserves": "market_reserves",
+  "lots": "position_lots",
+  "asks": "yes_sell_orders"
+}
