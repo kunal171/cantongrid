@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.0-alpha.3 — 2026-12-09
+## 0.5.0-alpha.4 — 2026-12-09
 
 - Add version-2 grouped cross-contract reconciliation policy grammar and offline
   fixture evaluator (`Policy::evaluate_grouped_fixture`, `reconcile validate` /
@@ -8,6 +8,9 @@
   input cardinalities, `absent` vs `empty: "zero"` handling, Int64 -> Numeric(38,0)
   sum widening, bounded non-negative exact tolerances and redacted group summaries.
   Version-1 policies and fingerprints are unchanged; no migration or new dependency.
+
+## 0.5.0-alpha.3 — 2026-12-09
+
 - Reconciliation reports are format version 2 with `scopeFingerprint` (source,
   network, generation, parties) and `inputFingerprint` (evaluated contracts and
   rows) on REST and GraphQL. The fingerprints identify changes to scope and

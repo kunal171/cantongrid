@@ -1,6 +1,6 @@
 # Offline reconciliation fixtures
 
-Requires the 0.5.0-alpha.1 checkout or CLI prerelease:
+Use the 0.5.0-alpha.4 checkout or CLI prerelease for the grouped example.
 
 ```bash
 cargo build -p cantongrid-cli --locked
@@ -20,10 +20,10 @@ These are synthetic inputs, unrelated to deployed contract schemas or actual fun
 | [Supply conservation](supply-policy.json) | `issued = circulating + redeemed` | `10^19 = 9×10^18 + 10^18` |
 | [Grouped supply conservation (v2)](grouped-supply-policy.json) | `sum(yes) + sum(quantity) = sum(completeSets)` per group | `market_1: 7.5 + 3.0 = 10.5`, `market_2: 0 + 0 = 0` |
 
-All amounts are Numeric(10) strings; contract count is an Int64 string. Inputs must
-use one consistent asset/unit by developer convention. This slice does not verify
-assets, units, source rights or ledger coverage. The backing example does not
-assert that Outcomia has deployed funded escrow contracts.
+Amounts are Numeric(10) strings and contract count is an Int64 string.
+Version-1 fixtures depend on the developer to check units. The grouped
+evaluator checks that declared units match. Actual asset identity, source
+rights, and ledger coverage require separate evidence.
 
 Individual `fixtureComparison` values are `satisfied`, `violated` or `unavailable`.
 The report always remains `status: unverified`, `coverage: supplied_fixture_only`,

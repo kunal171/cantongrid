@@ -1,13 +1,13 @@
 # cantongrid-ledger
 
-This README describes the 0.5.0-alpha.3 prerelease.
+This README describes the 0.5.0-alpha.4 prerelease.
 Current Canton Ledger API user and party-grant verification for CantonGrid.
 
 ## Usage
 
 ```toml
 [dependencies]
-cantongrid-ledger = "=0.5.0-alpha.3"
+cantongrid-ledger = "=0.5.0-alpha.4"
 ```
 
 Use `GrantChecker` with the configured source scope and wrap it in

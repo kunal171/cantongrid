@@ -1,13 +1,13 @@
 # cantongrid-runtime
 
-This README describes the 0.5.0-alpha.3 prerelease.
+This README describes the 0.5.0-alpha.4 prerelease.
 Authenticated CantonGrid indexing workers and REST/GraphQL query services.
 
 ## Usage
 
 ```toml
 [dependencies]
-cantongrid-runtime = "=0.5.0-alpha.3"
+cantongrid-runtime = "=0.5.0-alpha.4"
 ```
 
 The library exposes `index`, `serve`, `bind_model` and bounded `rebuild`
