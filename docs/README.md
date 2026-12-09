@@ -10,7 +10,7 @@ Outcomia is the first application example; the engine is generic.
 
 **Versions.**
 - **Latest stable:** **0.4.0**.
-- **Latest prerelease:** **0.5.0-alpha.2**, which adds reconciliation.
+- **Latest prerelease:** **0.5.0-alpha.3**, which adds scope and input fingerprints to reconciliation reports.
 
 **Supported profile.**
 - **Software:** authorized node-local Canton 3.5.7, Scribe 3.5.4 (schema041) and

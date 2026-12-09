@@ -1,11 +1,15 @@
 # Changelog
 
-## Unreleased
+## 0.5.0-alpha.3 — 2026-12-09
 
 - Reconciliation reports are format version 2 with `scopeFingerprint` (source,
   network, generation, parties) and `inputFingerprint` (evaluated contracts and
-  rows), on REST and GraphQL, so a fixed violation and a narrowed scope that
-  hides it no longer give the same report. No migration or new dependency.
+  rows) on REST and GraphQL. The fingerprints identify changes to scope and
+  evaluated inputs.
+- Add storage and API regressions for permission changes between reconciliation
+  runs and for mismatched source-party grants.
+- Update the locked `curve25519-dalek` and `pin-project-lite` versions.
+  Destination migrations remain 001–012.
 
 ## 0.5.0-alpha.2 — 2026-11-24
 
