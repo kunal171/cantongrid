@@ -9,7 +9,8 @@
 - Add storage and API regressions for permission changes between reconciliation
   runs and for mismatched source-party grants.
 - Update the locked `curve25519-dalek` and `pin-project-lite` versions.
-- Replace the yanked Serde 1.0.229 packages with 1.0.230.
+- Replace the yanked Serde 1.0.229 packages with 1.0.230 and update
+  `serde_json` to 1.0.157 to address RustSec advisories.
   Destination migrations remain 001–012.
 
 ## 0.5.0-alpha.2 — 2026-11-24
