@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0-alpha.3 — 2026-12-09
 
 - Add version-2 grouped cross-contract reconciliation policy grammar and offline
   fixture evaluator (`Policy::evaluate_grouped_fixture`, `reconcile validate` /
@@ -10,8 +10,14 @@
   Version-1 policies and fingerprints are unchanged; no migration or new dependency.
 - Reconciliation reports are format version 2 with `scopeFingerprint` (source,
   network, generation, parties) and `inputFingerprint` (evaluated contracts and
-  rows), on REST and GraphQL, so a fixed violation and a narrowed scope that
-  hides it no longer give the same report. No migration or new dependency.
+  rows) on REST and GraphQL. The fingerprints identify changes to scope and
+  evaluated inputs.
+- Add storage and API regressions for permission changes between reconciliation
+  runs and for mismatched source-party grants.
+- Update the locked `curve25519-dalek` and `pin-project-lite` versions.
+- Replace the yanked Serde 1.0.229 packages with 1.0.230 and update
+  `serde_json` to 1.0.157 to address RustSec advisories.
+  Destination migrations remain 001–012.
 
 ## 0.5.0-alpha.2 — 2026-11-24
 

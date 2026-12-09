@@ -5,11 +5,12 @@ liability) against indexed contracts.
 - **0.5.0-alpha.1:** offline policies, schema preflight and storage-level indexed
   checks.
 - **0.5.0-alpha.2:** authenticated REST and GraphQL.
+- **0.5.0-alpha.3:** report format 2 adds scope and input fingerprints.
 - **What it doesn't do:** infer economic correctness or check totals across
   contracts.
 
 ```bash
-cargo install cantongrid-cli --version 0.5.0-alpha.2 --locked
+cargo install cantongrid-cli --version 0.5.0-alpha.3 --locked
 cantongrid reconcile validate  examples/reconciliation/backing-policy.json
 cantongrid reconcile evaluate  examples/reconciliation/backing-policy.json examples/reconciliation/backing-fixture.json
 cantongrid reconcile preflight examples/reconciliation/backing-policy.json \
@@ -108,7 +109,7 @@ and `checks`.
 
 So a fixed violation and a narrowed scope that hides it no longer look the same.
 
-## API (0.5.0-alpha.2)
+## API
 
 Add `"reconciliation_file": "reconciliation/policies.json"` to `runtime.json`.
 - **Bindings:** the manifest holds 1–16 named bindings, each pinning `namespace`,

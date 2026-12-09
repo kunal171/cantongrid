@@ -14,5 +14,5 @@ description = "Exact values, authorized source scopes and Daml contract lifecycl
 categories = ["database"]
 
 [dependencies]
-serde = { version = "1.0.229", features = ["derive"] }
-serde_json = { version = "1.0.154", features = ["raw_value"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = { version = "1.0.157", features = ["raw_value"] }

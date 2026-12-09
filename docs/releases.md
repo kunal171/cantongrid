@@ -1,11 +1,12 @@
 # Releases
 
-Latest stable: **0.4.0**. Latest prerelease: **0.5.0-alpha.2**.
+Latest stable: **0.4.0**. Latest prerelease: **0.5.0-alpha.3**.
 [CHANGELOG.md](https://github.com/kunal171/cantongrid/blob/main/CHANGELOG.md) is
 the full change history.
 
 | Version | Delivered scope | Destination migrations |
 | --- | --- | --- |
+| [0.5.0-alpha.3](https://github.com/kunal171/cantongrid/releases/tag/v0.5.0-alpha.3) | Scope and input fingerprints in reconciliation reports and permission-change regression tests | 001–012 |
 | [0.5.0-alpha.2](https://github.com/kunal171/cantongrid/releases/tag/v0.5.0-alpha.2) | Authenticated configured reconciliation REST/GraphQL and retained LocalNet verification | 001–012 |
 | [0.5.0-alpha.1](https://github.com/kunal171/cantongrid/releases/tag/v0.5.0-alpha.1) | Offline policies, model preflight and bounded storage-only indexed reconciliation | 001–012 |
 | [0.4.0](https://github.com/kunal171/cantongrid/releases/tag/v0.4.0) | Verified node-local profile, scoped APIs/composition and durable canonical bootstrap | 001–012 |
@@ -26,7 +27,7 @@ the full change history.
 
 ```bash
 cargo install cantongrid-cli --version 0.4.0 --locked          # stable
-cargo install cantongrid-cli --version 0.5.0-alpha.2 --locked  # reconciliation prerelease
+cargo install cantongrid-cli --version 0.5.0-alpha.3 --locked  # reconciliation prerelease
 ```
 
 ## 0.4.0 scope
@@ -61,6 +62,10 @@ Evidence for each feature is in [verification](verification.md).
   matches downstream need updating.
 - **0.5.0-alpha.2:** adds the optional `reconciliation_file` setting. Upgrade the
   binaries before setting it.
+
+- **0.5.0-alpha.3:** reconciliation report format 2 adds `scopeFingerprint` and
+  `inputFingerprint` to REST and GraphQL. Update consumers that require
+  format 1. This release requires no migration or reindex.
 
 ## Cutting a release
 

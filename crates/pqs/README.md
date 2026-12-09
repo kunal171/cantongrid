@@ -1,13 +1,13 @@
 # cantongrid-pqs
 
-This README describes the 0.5.0-alpha.2 prerelease.
+This README describes the 0.5.0-alpha.3 prerelease.
 Read-only authorized Canton Participant Query Store snapshot and update paging.
 
 ## Usage
 
 ```toml
 [dependencies]
-cantongrid-pqs = "=0.5.0-alpha.2"
+cantongrid-pqs = "=0.5.0-alpha.3"
 ```
 
 Use `inspect_env` to check a dedicated PQS reader's schema and retained boundary.

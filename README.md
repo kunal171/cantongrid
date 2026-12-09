@@ -12,7 +12,7 @@ Outcomia is the first application example; the engine is generic.
 [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 [Latest stable: 0.4.0](https://github.com/kunal171/cantongrid/releases/tag/v0.4.0)
-· Prerelease: 0.5.0-alpha.2 (reconciliation)
+· Prerelease: 0.5.0-alpha.3 (reconciliation fingerprints)
 
 ```bash
 cargo install cantongrid-cli --version 0.4.0 --locked
