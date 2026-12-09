@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Add offline multi-model preflight for grouped policies. Validate exact projected
+  field types, reject overlapping templates, and fingerprint every selected model.
+
 ## 0.5.0-alpha.4 — 2026-12-09
 
 - Add version-2 grouped cross-contract reconciliation policy grammar and offline

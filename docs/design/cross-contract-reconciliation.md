@@ -1,6 +1,6 @@
 # v0.5 plan: cross-contract financial reconciliation
 
-**Status:** approved (2026-12-08, S1 complete with Q1–Q5 recommendations accepted; S2 offline grouped evaluator complete); S3 multi-model preflight next.
+**Status:** S1–S3 complete. S2 shipped in `0.5.0-alpha.4`. S3 adds offline multi-model preflight. S4 indexed multi-input reads are next.
 **Baseline:** `main` at `b9be309` (PR #43, report format v2 fingerprints), crates at `0.5.0-alpha.2`, migrations 001–012.
 **Input:** the CantonGrid roadmap brief of 26 November 2026. Where the brief and the
 repository disagree, this plan follows the repository and says so.
@@ -8,7 +8,7 @@ repository disagree, this plan follows the repository and says so.
 ## 1. Where v0.5 stands
 
 The brief's v0.5 goal is "financial reconciliation and cross-contract invariants".
-Half of it has shipped as alpha.1 and alpha.2.
+The alpha releases cover indexed per-contract checks and offline grouped evaluation.
 
 | Capability | State | Evidence | Code |
 | --- | --- | --- | --- |
@@ -19,10 +19,10 @@ Half of it has shipped as alpha.1 and alpha.2.
 | Indexed **per-contract** checks: one repeatable-read snapshot, full source and caller scope, retained-prefix coverage, projection drift detection, 128 contracts / 8 MiB | Done | Owned PostgreSQL with mock source, including concurrency | `storage/src/model_projection/reconciliation/` |
 | Operator-pinned manifest (1–16 bindings), authenticated REST and GraphQL with admission and final delivery guards | Done | Owned SQL/mock; 7 retained LocalNet PoC contracts | `runtime/src/reconciliation/`, `runtime/src/api/reconciliation/` |
 | Grouped count/sum over **one** model, with full-scope authorization | Done (0.4.0-alpha.1), but not connected to reconciliation | Owned SQL; LocalNet | `models/src/aggregation.rs` |
-| Cross-contract grouping, sums and comparisons | **Not started** | – | – |
-| Grouping across **several models** (backing vs liabilities) | **Not started** | – | – |
-| Declared units/assets and double-counting protection | **Not started** | – | – |
-| Distinguishing zero from a missing group, and cardinality rules | **Not started** | – | – |
+| Cross-contract grouping, sums and comparisons | Done for v2 fixture evaluation | Offline | `models/src/reconciliation/group.rs` |
+| Grouping across **several models** | Schema preflight done; indexed reads planned | Offline | `models/src/reconciliation/preflight.rs` |
+| Declared units and distinct input templates | Unit checks and template-overlap rejection implemented offline | Offline | `grouped.rs`, `preflight.rs` |
+| Distinguishing zero from a missing group, and cardinality rules | Done for v2 fixture evaluation | Offline | `group.rs` |
 | Reusable policy library (backing, free/locked, supply, settlement, fees) | Two synthetic arithmetic fixtures only | – | `examples/reconciliation/` |
 | Outcomia mapping to real deployed contracts | **Not started** | – | – |
 | Report evidence class (fixture / owned SQL / LocalNet / remote) | Partly: fixture vs `retained_indexed_prefix` coverage | – | `reconciliation/report.rs` (both crates) |
@@ -228,7 +228,9 @@ Agree the grammar, semantics, budgets and Q1–Q4.
   catalog plus an alias → model map.
 - **Checks:** every referenced field is projected with the same type and scale, and
   group mappings agree across inputs. Bind all model identities into the preflight
-  fingerprint.
+  fingerprint. The catalog and alias map must select exactly the inputs declared
+  in the policy. Two selected models cannot use the same package/module/entity
+  template. Schema results do not verify installation or source grants.
 - **Tests:** a missing or optional field; type or scale mismatch between inputs;
   catalog reordering; and confirmation that changing any model filter changes the
   fingerprint.

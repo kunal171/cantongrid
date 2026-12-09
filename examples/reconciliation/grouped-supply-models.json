@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "models": [
+    {
+      "name": "market_reserves",
+      "revision": 1,
+      "template": {
+        "package_id": "0000000000000000000000000000000000000000000000000000000000000000",
+        "module": "SyntheticReconciliation",
+        "entity": "MarketReserve"
+      },
+      "fields": {
+        "operator": {
+          "op": "field",
+          "path": [
+            "operator"
+          ],
+          "as": {
+            "type": "party"
+          }
+        },
+        "marketId": {
+          "op": "field",
+          "path": [
+            "marketId"
+          ],
+          "as": {
+            "type": "text"
+          }
+        },
+        "completeSets": {
+          "op": "field",
+          "path": [
+            "completeSets"
+          ],
+          "as": {
+            "type": "numeric",
+            "scale": 10
+          }
+        }
+      }
+    },
+    {
+      "name": "position_lots",
+      "revision": 1,
+      "template": {
+        "package_id": "0000000000000000000000000000000000000000000000000000000000000000",
+        "module": "SyntheticReconciliation",
+        "entity": "PositionLot"
+      },
+      "fields": {
+        "operator": {
+          "op": "field",
+          "path": [
+            "operator"
+          ],
+          "as": {
+            "type": "party"
+          }
+        },
+        "marketId": {
+          "op": "field",
+          "path": [
+            "marketId"
+          ],
+          "as": {
+            "type": "text"
+          }
+        },
+        "yes": {
+          "op": "field",
+          "path": [
+            "yes"
+          ],
+          "as": {
+            "type": "numeric",
+            "scale": 10
+          }
+        }
+      }
+    },
+    {
+      "name": "yes_sell_orders",
+      "revision": 1,
+      "template": {
+        "package_id": "0000000000000000000000000000000000000000000000000000000000000000",
+        "module": "SyntheticReconciliation",
+        "entity": "SellOrder"
+      },
+      "fields": {
+        "ownerOperator": {
+          "op": "field",
+          "path": [
+            "ownerOperator"
+          ],
+          "as": {
+            "type": "party"
+          }
+        },
+        "market": {
+          "op": "field",
+          "path": [
+            "market"
+          ],
+          "as": {
+            "type": "text"
+          }
+        },
+        "quantity": {
+          "op": "field",
+          "path": [
+            "quantity"
+          ],
+          "as": {
+            "type": "numeric",
+            "scale": 10
+          }
+        }
+      }
+    }
+  ]
+}

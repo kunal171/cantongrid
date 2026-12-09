@@ -50,6 +50,7 @@ This is the tested LocalNet profile, not a general compatibility claim.
 | Reconciliation policies, preflight, indexed checks (0.5.0-alpha.1) | Owned PG | 92 storage + 15 HTTP tests; 11 policy controls (2026-11-23) |
 | Reconciliation API (0.5.0-alpha.2) | Retained LocalNet | 7 PoC contracts; Ledger and PQS inventories match; violation, denial, revocation, restart (2026-11-23) |
 | Cross-contract reconciliation offline evaluator (v0.5 S2) | Offline | 39 `cantongrid-models` tests + offline CLI grouped fixture tests + 38 Python devtools tests (`cargo fmt`, strict Clippy, `release check`) (2026-12-08) |
+| Multi-model reconciliation preflight (v0.5 S3) | Offline | 44 model tests and 4 CLI reconciliation tests passed, including exact group-key types and scales, template deduplication, a fixed v1 fingerprint, and catalog-order stability (2026-12-09) |
 
 **Release checks.** Each release also passes these:
 - **Lint:** formatting and strict Clippy.

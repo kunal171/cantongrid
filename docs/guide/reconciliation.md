@@ -42,6 +42,30 @@ of the comparison result.
 [Grouped example policy](https://github.com/kunal171/cantongrid/blob/main/examples/reconciliation/grouped-supply-policy.json) ·
 [Grouped example fixture](https://github.com/kunal171/cantongrid/blob/main/examples/reconciliation/grouped-supply-fixture.json)
 
+## Multi-model preflight
+
+Requires a source build newer than `0.5.0-alpha.4`. Supply a model catalog and an
+alias-to-model JSON object with one selection per policy input. The
+[grouped example bindings](https://github.com/kunal171/cantongrid/blob/main/examples/reconciliation/grouped-supply-bindings.json)
+select a reserve, a position lot and a sell order model.
+
+```bash
+cantongrid reconcile preflight examples/reconciliation/grouped-supply-policy.json \
+  examples/reconciliation/grouped-supply-models.json example-org \
+  --bindings examples/reconciliation/grouped-supply-bindings.json
+```
+
+Each mapped group position must have the same required projected type and
+scale across inputs. Sum fields must match their declared Int64 or Numeric
+type and scale. Group-derived units require Text or Party keys. Two inputs
+cannot select the same template.
+
+The diagnostic records each model's namespace, revision and fingerprint.
+Changing a selected model's filter changes the diagnostic fingerprint.
+Reordering the catalog or changing an unrelated model has no effect.
+The command reads local files and reports `sourceAccess: not_performed`.
+Indexed reads across these models are planned for S4.
+
 ## Policies
 
 A strict version-1 document has one `policy` with `name`, `revision`, `fields`
