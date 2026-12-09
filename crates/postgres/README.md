@@ -1,13 +1,13 @@
 # cantongrid-postgres
 
-This README describes the 0.5.0-alpha.2 prerelease.
+This README describes the 0.5.0-alpha.3 prerelease.
 Restricted PostgreSQL connections and redacted database errors for CantonGrid.
 
 ## Usage
 
 ```toml
 [dependencies]
-cantongrid-postgres = "=0.5.0-alpha.2"
+cantongrid-postgres = "=0.5.0-alpha.3"
 ```
 
 ```rust

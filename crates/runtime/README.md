@@ -1,13 +1,13 @@
 # cantongrid-runtime
 
-This README describes the 0.5.0-alpha.2 prerelease.
+This README describes the 0.5.0-alpha.3 prerelease.
 Authenticated CantonGrid indexing workers and REST/GraphQL query services.
 
 ## Usage
 
 ```toml
 [dependencies]
-cantongrid-runtime = "=0.5.0-alpha.2"
+cantongrid-runtime = "=0.5.0-alpha.3"
 ```
 
 The library exposes `index`, `serve`, `bind_model` and bounded `rebuild`
@@ -66,6 +66,7 @@ and feed cursors bind independently to the same authorized subscription. See the
 [bootstrap guide](https://github.com/kunal171/cantongrid/blob/main/docs/guide/delivery.md#bootstrap)
 for migration 012, retries, retention gaps and application transaction requirements.
 
+Version 0.5.0-alpha.3 adds scope and input fingerprints to reconciliation reports.
 Version 0.5.0-alpha.2 adds an optional `reconciliation_file` manifest and authenticated
 configured reconciliation in REST/GraphQL, with full source/caller scope and final
 configuration/revision checks. [Setup and bounds](https://github.com/kunal171/cantongrid/blob/main/docs/guide/reconciliation.md#api-050-alpha2).

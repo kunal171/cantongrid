@@ -1,6 +1,6 @@
 # cantongrid-cli
 
-This README describes the 0.5.0-alpha.2 prerelease.
+This README describes the 0.5.0-alpha.3 prerelease.
 CantonGrid CLI for authorized Daml contract indexing, model generation and query services.
 
 The executable is named `cantongrid`. Run `cantongrid --help` for commands.
@@ -12,7 +12,7 @@ Install the prerelease explicitly, or build this checkout with
 `cargo build -p cantongrid-cli --locked`.
 
 ```bash
-cargo install cantongrid-cli --version 0.5.0-alpha.2 --locked
+cargo install cantongrid-cli --version 0.5.0-alpha.3 --locked
 cantongrid --help
 cantongrid init ./my-demo
 cantongrid validate ./my-demo/cantongrid.json

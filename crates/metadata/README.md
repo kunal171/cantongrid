@@ -1,12 +1,12 @@
 # cantongrid-metadata
 
-This README describes the 0.5.0-alpha.2 prerelease.
+This README describes the 0.5.0-alpha.3 prerelease.
 Offline, bounded DAR/DALF signature extraction for CantonGrid. Metadata does not
 authorize access, prove deployment, validate contract execution or apply migrations.
 
 ```toml
 [dependencies]
-cantongrid-metadata = "=0.5.0-alpha.2"
+cantongrid-metadata = "=0.5.0-alpha.3"
 ```
 
 ```rust,no_run
