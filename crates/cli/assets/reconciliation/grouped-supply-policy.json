@@ -1,0 +1,90 @@
+{
+  "version": 2,
+  "policy": {
+    "name": "grouped_supply_conservation",
+    "revision": 1,
+    "inputs": {
+      "reserves": {
+        "model": "market_reserves",
+        "cardinality": "exactly_one"
+      },
+      "lots": {
+        "model": "position_lots",
+        "cardinality": "any"
+      },
+      "asks": {
+        "model": "yes_sell_orders",
+        "cardinality": "any"
+      }
+    },
+    "group": {
+      "fields": [
+        "operator",
+        "marketId"
+      ],
+      "map": {
+        "reserves": [
+          "operator",
+          "marketId"
+        ],
+        "lots": [
+          "operator",
+          "marketId"
+        ],
+        "asks": [
+          "ownerOperator",
+          "market"
+        ]
+      }
+    },
+    "measures": {
+      "sets": {
+        "input": "reserves",
+        "op": "sum",
+        "field": "completeSets",
+        "as": {
+          "type": "numeric",
+          "scale": 10
+        },
+        "unit": "contracts"
+      },
+      "yes_held": {
+        "input": "lots",
+        "op": "sum",
+        "field": "yes",
+        "as": {
+          "type": "numeric",
+          "scale": 10
+        },
+        "unit": "contracts",
+        "empty": "zero"
+      },
+      "yes_escrow": {
+        "input": "asks",
+        "op": "sum",
+        "field": "quantity",
+        "as": {
+          "type": "numeric",
+          "scale": 10
+        },
+        "unit": "contracts",
+        "empty": "zero"
+      }
+    },
+    "fields": {
+      "yes_outstanding": {
+        "op": "add",
+        "left": "yes_held",
+        "right": "yes_escrow"
+      }
+    },
+    "checks": [
+      {
+        "name": "yes_supply_matches_sets",
+        "left": "yes_outstanding",
+        "operator": "eq",
+        "right": "sets"
+      }
+    ]
+  }
+}

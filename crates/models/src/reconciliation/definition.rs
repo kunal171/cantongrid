@@ -1,4 +1,5 @@
 //! Compile a bounded immutable policy separately from untrusted fixture inputs.
+use super::grouped::GroupedDefinition;
 use crate::{Expression, FieldType, ModelError, definition::identifier};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -8,7 +9,7 @@ use std::{
 };
 
 /// Closed exact-order relations; null tests, approximations and executable predicates are unsupported.
-#[derive(Clone, Copy, Serialize, Deserialize)]
+#[derive(Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub(super) enum Operator {
     Eq,
@@ -37,17 +38,23 @@ pub(super) struct Definition {
     pub fields: BTreeMap<String, Expression>,
     pub checks: Vec<Check>,
 }
+
+pub(super) enum PolicyDefinition {
+    V1(Definition),
+    V2(GroupedDefinition),
+}
+
 /// Version the entire policy grammar independently from the application's revision identifier.
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Document {
+struct Document<T> {
     version: u32,
-    policy: Definition,
+    policy: T,
 }
 
 /// A compiled pure policy; this identity grants no source or caller rights.
 pub struct Policy {
-    pub(super) definition: Definition,
+    pub(super) definition: PolicyDefinition,
     fingerprint: String,
 }
 impl fmt::Debug for Policy {
@@ -62,35 +69,62 @@ impl Policy {
         if text.len() > 65536 {
             return Err(ModelError::Limit);
         }
-        let mut doc: Document =
+        let raw: Document<serde_json::Value> =
             cantongrid_core::document::parse(text).map_err(|_| ModelError::Document)?;
-        if doc.version != 1 {
-            return Err(ModelError::Definition);
+        match raw.version {
+            1 => {
+                let mut policy: Definition =
+                    serde_json::from_value(raw.policy).map_err(|_| ModelError::Document)?;
+                policy.validate()?;
+                policy.checks.sort_by(|a, b| a.name.cmp(&b.name));
+                let canonical = serde_json::to_vec(&Document {
+                    version: 1,
+                    policy: &policy,
+                })
+                .map_err(|_| ModelError::Document)?;
+                Ok(Self {
+                    definition: PolicyDefinition::V1(policy),
+                    fingerprint: digest(b"cantongrid:reconciliation:policy:v1\0", &canonical),
+                })
+            }
+            2 => {
+                let mut policy: GroupedDefinition =
+                    serde_json::from_value(raw.policy).map_err(|_| ModelError::Document)?;
+                policy.validate()?;
+                policy.checks.sort_by(|a, b| a.name.cmp(&b.name));
+                let canonical = serde_json::to_vec(&Document {
+                    version: 2,
+                    policy: &policy,
+                })
+                .map_err(|_| ModelError::Document)?;
+                Ok(Self {
+                    definition: PolicyDefinition::V2(policy),
+                    fingerprint: digest(b"cantongrid:reconciliation:policy:v2\0", &canonical),
+                })
+            }
+            _ => Err(ModelError::Definition),
         }
-        doc.policy.validate()?;
-        doc.policy.checks.sort_by(|a, b| a.name.cmp(&b.name));
-        let canonical = serde_json::to_vec(&doc).map_err(|_| ModelError::Document)?;
-        // Domain separation prevents a policy receipt from being confused with a model fingerprint.
-        let mut digest = Sha256::new();
-        digest.update(b"cantongrid:reconciliation:policy:v1\0");
-        digest.update(canonical);
-        let fingerprint = digest
-            .finalize()
-            .iter()
-            .map(|b| format!("{b:02x}"))
-            .collect();
-        Ok(Self {
-            definition: doc.policy,
-            fingerprint,
-        })
+    }
+    /// Compiled policy document version (`1` per-contract or `2` grouped cross-contract).
+    pub fn version(&self) -> u32 {
+        match &self.definition {
+            PolicyDefinition::V1(_) => 1,
+            PolicyDefinition::V2(_) => 2,
+        }
     }
     /// Names/revisions are configured metadata, not identifiers copied from a ledger payload.
     pub fn name(&self) -> &str {
-        &self.definition.name
+        match &self.definition {
+            PolicyDefinition::V1(d) => &d.name,
+            PolicyDefinition::V2(d) => &d.name,
+        }
     }
     /// Policy revisions are positive explicit developer versions, independent of source offsets.
     pub fn revision(&self) -> u32 {
-        self.definition.revision
+        match &self.definition {
+            PolicyDefinition::V1(d) => d.revision,
+            PolicyDefinition::V2(d) => d.revision,
+        }
     }
     /// Canonical definitions include the revision; input formatting and check order are immaterial.
     pub fn fingerprint(&self) -> &str {
@@ -98,15 +132,31 @@ impl Policy {
     }
     /// Expose the finite configured check count without retaining or inspecting any source data.
     pub fn check_count(&self) -> usize {
-        self.definition.checks.len()
+        match &self.definition {
+            PolicyDefinition::V1(d) => d.checks.len(),
+            PolicyDefinition::V2(d) => d.checks.len(),
+        }
     }
     /// Configured, canonical check names support sanitized summaries without exposing expressions.
     pub fn check_names(&self) -> impl ExactSizeIterator<Item = &str> {
-        self.definition
-            .checks
-            .iter()
-            .map(|check| check.name.as_str())
+        let names: Vec<&str> = match &self.definition {
+            PolicyDefinition::V1(d) => d.checks.iter().map(|check| check.name.as_str()).collect(),
+            PolicyDefinition::V2(d) => d.checks.iter().map(|check| check.name.as_str()).collect(),
+        };
+        names.into_iter()
     }
+}
+
+/// Domain separation prevents a policy receipt from being confused with a model fingerprint.
+fn digest(domain: &[u8], canonical: &[u8]) -> String {
+    let mut digest = Sha256::new();
+    digest.update(domain);
+    digest.update(canonical);
+    digest
+        .finalize()
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect()
 }
 impl Definition {
     /// Numeric operands must agree exactly in type/scale; optional/missing values never mean zero.

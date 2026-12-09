@@ -43,6 +43,9 @@ impl Policy {
         namespace: &str,
         model: &Model,
     ) -> Result<ModelPreflight, ModelError> {
+        let super::definition::PolicyDefinition::V1(definition) = &self.definition else {
+            return Err(ModelError::Definition);
+        };
         // Match registry namespace syntax, including hyphens and its 64-byte bound.
         if namespace.is_empty()
             || namespace.len() > 64
@@ -61,15 +64,13 @@ impl Policy {
             .map(|(name, expression)| Ok((name.as_str(), expression.output_type()?)))
             .collect::<Result<BTreeMap<_, _>, ModelError>>()?;
         let mut referenced = BTreeSet::new();
-        let dependencies = self
-            .definition
+        let dependencies = definition
             .fields
             .iter()
             .map(|(name, expression)| Ok((name, references(expression, &types, &mut referenced)?)))
             .collect::<Result<BTreeMap<_, _>, ModelError>>()?;
         // An unused source expression must not disguise a constant-only check as model-dependent.
-        if self
-            .definition
+        if definition
             .checks
             .iter()
             .any(|check| !dependencies[&check.left] && !dependencies[&check.right])

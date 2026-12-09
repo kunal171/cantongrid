@@ -1,13 +1,13 @@
 # cantongrid-models
 
-This README describes the 0.5.0-alpha.3 prerelease.
+This README describes the 0.5.0-alpha.4 prerelease.
 Declarative Daml contract projections, exact calculations, SQL and client type generation.
 
 ## Usage
 
 ```toml
 [dependencies]
-cantongrid-models = "=0.5.0-alpha.3"
+cantongrid-models = "=0.5.0-alpha.4"
 ```
 
 The library exposes `Catalog`, `Model`, exact typed expressions, SQL plans and
@@ -52,6 +52,8 @@ Version 0.5.0-alpha.1 exposes `reconciliation::Policy` for versioned offline
 exact-value policies. `evaluate_fixture` returns sanitized, always-unverified
 fixture comparisons, not authenticated ledger findings. It reuses existing model
 expressions and does not change model fingerprints, SQL or source permissions.
+`evaluate_grouped_fixture` evaluates version-2 multi-input fixture policies
+with typed groups, exact sums, declared units, and cardinality checks.
 `preflight_model(namespace, model)` checks projected field types and binds both
 definition identities without checking installation, active state or permissions.
 See the [guide](https://github.com/kunal171/cantongrid/blob/main/docs/guide/reconciliation.md).

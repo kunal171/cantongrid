@@ -1,11 +1,12 @@
 # Releases
 
-Latest stable: **0.4.0**. Latest prerelease: **0.5.0-alpha.3**.
+Latest stable: **0.4.0**. Latest prerelease: **0.5.0-alpha.4**.
 [CHANGELOG.md](https://github.com/kunal171/cantongrid/blob/main/CHANGELOG.md) is
 the full change history.
 
 | Version | Delivered scope | Destination migrations |
 | --- | --- | --- |
+| [0.5.0-alpha.4](https://github.com/kunal171/cantongrid/releases/tag/v0.5.0-alpha.4) | Offline grouped reconciliation policies and multi-input fixture evaluation | 001–012 |
 | [0.5.0-alpha.3](https://github.com/kunal171/cantongrid/releases/tag/v0.5.0-alpha.3) | Scope and input fingerprints in reconciliation reports and permission-change regression tests | 001–012 |
 | [0.5.0-alpha.2](https://github.com/kunal171/cantongrid/releases/tag/v0.5.0-alpha.2) | Authenticated configured reconciliation REST/GraphQL and retained LocalNet verification | 001–012 |
 | [0.5.0-alpha.1](https://github.com/kunal171/cantongrid/releases/tag/v0.5.0-alpha.1) | Offline policies, model preflight and bounded storage-only indexed reconciliation | 001–012 |
@@ -27,7 +28,7 @@ the full change history.
 
 ```bash
 cargo install cantongrid-cli --version 0.4.0 --locked          # stable
-cargo install cantongrid-cli --version 0.5.0-alpha.3 --locked  # reconciliation prerelease
+cargo install cantongrid-cli --version 0.5.0-alpha.4 --locked  # grouped reconciliation prerelease
 ```
 
 ## 0.4.0 scope
@@ -66,6 +67,9 @@ Evidence for each feature is in [verification](verification.md).
 - **0.5.0-alpha.3:** reconciliation report format 2 adds `scopeFingerprint` and
   `inputFingerprint` to REST and GraphQL. Update consumers that require
   format 1. This release requires no migration or reindex.
+
+- **0.5.0-alpha.4:** policy version 2 is available for offline fixture evaluation.
+  This release requires no migration or reindex.
 
 ## Cutting a release
 

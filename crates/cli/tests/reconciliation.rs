@@ -226,3 +226,69 @@ fn offline_policy_commands_remain_unverified_redacted_and_do_not_mutate_inputs()
     assert_eq!(fs::read_dir(&s.0).unwrap().count(), initial_files);
     assert!(!before.is_empty());
 }
+
+/// Version-2 grouped policies and multi-input fixtures evaluate offline without source access or leaks.
+#[test]
+fn grouped_v2_cli_commands_evaluate_multi_input_fixtures_safely() {
+    let s = Scratch::new();
+    let policy_text = include_str!("../assets/reconciliation/grouped-supply-policy.json");
+    let fixture_text = include_str!("../assets/reconciliation/grouped-supply-fixture.json");
+    fs::write(s.0.join("grouped-policy.json"), policy_text).unwrap();
+    fs::write(s.0.join("grouped-fixture.json"), fixture_text).unwrap();
+
+    let validation = s.run(&["reconcile", "validate", "grouped-policy.json"]);
+    assert!(validation.status.success());
+    let valid: Json = serde_json::from_slice(&validation.stdout).unwrap();
+    assert_eq!(valid["operation"], "reconciliation_policy_validation");
+    assert_eq!(valid["policy"]["version"], 2);
+    assert_eq!(valid["sourceAccess"], "not_performed");
+    let fingerprint = valid["policy"]["fingerprint"].as_str().unwrap().to_owned();
+
+    let evaluated = s.run(&[
+        "reconcile",
+        "evaluate",
+        "grouped-policy.json",
+        "grouped-fixture.json",
+    ]);
+    assert!(evaluated.status.success());
+    let report: Json = serde_json::from_slice(&evaluated.stdout).unwrap();
+    assert_eq!(report["operation"], "reconciliation_fixture_evaluation");
+    assert_eq!(report["report"]["formatVersion"], 2);
+    assert_eq!(report["report"]["status"], "unverified");
+    assert_eq!(report["report"]["comparison"], "satisfied");
+    assert_eq!(report["report"]["coverage"], "supplied_fixture_only");
+    assert_eq!(report["report"]["evidenceClass"], "fixture");
+    assert_eq!(report["report"]["unitsDeclaredOnly"], true);
+    assert_eq!(report["report"]["completeWithinConfiguredScope"], false);
+    assert_eq!(report["report"]["groups"], "2");
+    assert_eq!(report["report"]["contracts"]["reserves"], "2");
+    assert_eq!(report["report"]["contracts"]["lots"], "2");
+    assert_eq!(report["report"]["contracts"]["asks"], "1");
+    assert_eq!(report["report"]["policy"]["fingerprint"], fingerprint);
+    assert_eq!(report["report"]["checks"][0]["satisfied"], "2");
+    assert_eq!(report["sourceAccess"], "not_performed");
+    assert_eq!(report["ledgerExecution"], "not_performed");
+
+    // Redaction: group keys, amounts and environment secrets never appear in CLI output.
+    for output in [&evaluated.stdout, &evaluated.stderr] {
+        let text = String::from_utf8_lossy(output);
+        for secret in [
+            "synthetic_operator",
+            "market_1",
+            "10.5000000000",
+            "grouped-fixture.json",
+            "private-credential-sentinel",
+            "private-database-sentinel",
+        ] {
+            assert!(!text.contains(secret), "{secret}");
+        }
+    }
+    assert_eq!(
+        fs::read_to_string(s.0.join("grouped-policy.json")).unwrap(),
+        policy_text
+    );
+    assert_eq!(
+        fs::read_to_string(s.0.join("grouped-fixture.json")).unwrap(),
+        fixture_text
+    );
+}

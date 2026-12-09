@@ -1,16 +1,16 @@
 # Reconciliation
 
-Prerelease 0.5 checks exact per-contract invariants (for example, collateral ≥
-liability) against indexed contracts.
+Prerelease 0.5 checks exact per-contract invariants against indexed contracts
+and supports grouped reconciliation over offline fixtures.
 - **0.5.0-alpha.1:** offline policies, schema preflight and storage-level indexed
   checks.
 - **0.5.0-alpha.2:** authenticated REST and GraphQL.
 - **0.5.0-alpha.3:** report format 2 adds scope and input fingerprints.
-- **What it doesn't do:** infer economic correctness or check totals across
-  contracts.
+- **0.5.0-alpha.4:** grouped policy version 2 checks totals across multiple
+  synthetic inputs. Indexed queries still use per-contract version 1 policies.
 
 ```bash
-cargo install cantongrid-cli --version 0.5.0-alpha.3 --locked
+cargo install cantongrid-cli --version 0.5.0-alpha.4 --locked
 cantongrid reconcile validate  examples/reconciliation/backing-policy.json
 cantongrid reconcile evaluate  examples/reconciliation/backing-policy.json examples/reconciliation/backing-fixture.json
 cantongrid reconcile preflight examples/reconciliation/backing-policy.json \
@@ -19,6 +19,28 @@ cantongrid reconcile preflight examples/reconciliation/backing-policy.json \
 
 The examples are synthetic collateral backing and supply conservation, not
 deployed scenarios.
+
+## Grouped fixture evaluation
+
+Use version 2 for comparisons across input groups. The grouped supply
+example sums position and sell-order quantities by market and checks them
+against the corresponding reserve's complete-set quantity. Give the
+evaluator a JSON fixture with rows keyed by input alias.
+
+```bash
+cantongrid reconcile validate examples/reconciliation/grouped-supply-policy.json
+cantongrid reconcile evaluate examples/reconciliation/grouped-supply-policy.json \
+  examples/reconciliation/grouped-supply-fixture.json
+```
+
+The evaluator uses exact arithmetic, checks units and per-input
+cardinality, and reports absent inputs as unavailable unless the policy
+explicitly treats an empty group as zero. Fixture reports use
+`status: unverified` and `coverage: supplied_fixture_only`, regardless
+of the comparison result.
+
+[Grouped example policy](https://github.com/kunal171/cantongrid/blob/main/examples/reconciliation/grouped-supply-policy.json) ·
+[Grouped example fixture](https://github.com/kunal171/cantongrid/blob/main/examples/reconciliation/grouped-supply-fixture.json)
 
 ## Policies
 

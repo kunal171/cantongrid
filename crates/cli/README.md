@@ -1,6 +1,6 @@
 # cantongrid-cli
 
-This README describes the 0.5.0-alpha.3 prerelease.
+This README describes the 0.5.0-alpha.4 prerelease.
 CantonGrid CLI for authorized Daml contract indexing, model generation and query services.
 
 The executable is named `cantongrid`. Run `cantongrid --help` for commands.
@@ -12,7 +12,7 @@ Install the prerelease explicitly, or build this checkout with
 `cargo build -p cantongrid-cli --locked`.
 
 ```bash
-cargo install cantongrid-cli --version 0.5.0-alpha.3 --locked
+cargo install cantongrid-cli --version 0.5.0-alpha.4 --locked
 cantongrid --help
 cantongrid init ./my-demo
 cantongrid validate ./my-demo/cantongrid.json
@@ -46,6 +46,9 @@ Version 0.5.0-alpha.1 adds `reconcile validate <policy.json>` and
 local files without source credentials or database access. Diagnostic success
 never means a verified financial all-clear. See the repository reconciliation
 examples and guide for exact arithmetic, limits and evidence semantics.
+
+`reconcile evaluate` accepts version-2 grouped policies and multi-input fixtures
+as of 0.5.0-alpha.4. See the [grouped example](https://github.com/kunal171/cantongrid/blob/main/docs/guide/reconciliation.md#grouped-fixture-evaluation).
 
 `cantongrid reconcile preflight <policy.json> <catalog.json> <namespace> <model>`
 checks projected field compatibility and exact definition identities offline.

@@ -1,10 +1,9 @@
 # Working on CantonGrid
 
-- Active task: user explicitly authorizes opening/merging the reconciliation API
-  PR after CI, publishing 0.5.0-alpha.2 and all ten crates, and syncing GitBook.
-  Branch feat/reconciliation-api contains authenticated APIs and read-only
-  LocalNet acceptance on seven retained contracts. Preserve focused commits.
-  No new runtime dependency, migration, ledger write or source-right change.
+- Active task: cross-contract financial reconciliation (v0.5 S2 offline grouped evaluator),
+  following `docs/design/cross-contract-reconciliation.md` and `docs/roadmap.md`.
+  Keep work in small focused commits. Preserve v1 policy behavior and fingerprints,
+  no floats, no new runtime dependencies, migrations, ledger writes or source-right changes.
   Keep remote/TestNet evidence separate; no production-readiness claim.
 - Existing baseline: 0.4.0 promotes alpha.7. Alpha.6 added bounded temporal queries, durable canonical
   delivery and local operational hardening. Release 0.3.0 includes PostgreSQL
