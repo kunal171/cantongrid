@@ -5,6 +5,8 @@
 - **No login:** the server has no login or token endpoint.
 - **Before you start:** run the [LocalNet worker](localnet.md) first.
 
+For Next.js and TypeScript clients, see the [TypeScript SDK](typescript-sdk.md).
+
 ## Keys and grants
 
 ```bash

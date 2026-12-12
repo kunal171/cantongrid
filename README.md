@@ -8,7 +8,8 @@ A Rust indexer for authorized Daml contracts on Canton.
 Outcomia is the first application example; the engine is generic.
 
 [Guide](docs/README.md) · [Quickstart](docs/guide/quickstart.md) ·
-[PoC](docs/guide/localnet.md#the-poc) · [Architecture](docs/architecture.md) ·
+[PoC](docs/guide/localnet.md#the-poc) · [TypeScript SDK](docs/guide/typescript-sdk.md) ·
+[Architecture](docs/architecture.md) ·
 [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 [Latest stable: 0.4.0](https://github.com/kunal171/cantongrid/releases/tag/v0.4.0)

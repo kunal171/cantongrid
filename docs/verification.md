@@ -51,6 +51,11 @@ This is the tested LocalNet profile, not a general compatibility claim.
 | Reconciliation API (0.5.0-alpha.2) | Retained LocalNet | 7 PoC contracts; Ledger and PQS inventories match; violation, denial, revocation, restart (2026-11-23) |
 | Cross-contract reconciliation offline evaluator (v0.5 S2) | Offline | 39 `cantongrid-models` tests + offline CLI grouped fixture tests + 38 Python devtools tests (`cargo fmt`, strict Clippy, `release check`) (2026-12-08) |
 | Multi-model reconciliation preflight (v0.5 S3) | Offline | 44 model tests and 4 CLI reconciliation tests passed, including exact group-key types and scales, template deduplication, a fixed v1 fingerprint, and catalog-order stability (2026-12-09) |
+| TypeScript SDK (unreleased) | Owned PG | An installed npm archive used the Rust HTTP service on PostgreSQL 17.12. Verified REST/GraphQL results, exact amounts, scoped cursors, model queries and reconciliation, delivery restart, retention gaps and revocation (2026-12-12). |
+
+SDK transport and type checks run on Node 22 and 24. A Next.js 16.4.6 production
+build with a local HTTP fixture also rendered the generated model values for two
+separate caller tokens.
 
 **Release checks.** Each release also passes these:
 - **Lint:** formatting and strict Clippy.

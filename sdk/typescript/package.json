@@ -1,0 +1,29 @@
+{
+  "name": "@cantongrid/sdk",
+  "version": "0.1.0",
+  "description": "TypeScript client for the authorized CantonGrid REST and GraphQL APIs",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "sideEffects": false,
+  "files": ["dist", "LICENSE", "NOTICE"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && tsc -p tsconfig.test.json && node --test test/*.test.mjs",
+    "test:integration": "node scripts/test-runtime.mjs",
+    "prepack": "npm run build && node scripts/package-license.mjs"
+  },
+  "engines": { "node": ">=22.13" },
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kunal171/cantongrid.git",
+    "directory": "sdk/typescript"
+  },
+  "devDependencies": { "typescript": "5.9.3" }
+}

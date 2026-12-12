@@ -168,13 +168,11 @@ declares **inputs**, a **group key**, **measures**, derived **fields** and
   pro-rata fee splits and is in the funding proposal's M1. I recommend yes, with
   a hard maximum and a separate "within tolerance" count.
 
-**SDKs (funding proposal M1–M3, not part of the v0.5 gate).** A Rust SDK crate
-that reuses the models compiler, and one npm package written in TypeScript
-(JavaScript and type definitions). Both are clients for the reconciliation API
-only, with no ledger or wallet access. They use exact decimal strings and
-scaled `bigint`, never a JavaScript `number`, and they share conformance
-vectors with the server. The npm package adds a JavaScript toolchain to the
-repository's CI, so it needs your approval before work starts.
+**SDKs (funding proposal M1–M3, separate from the v0.5 gate).** The
+[TypeScript SDK](../guide/typescript-sdk.md) includes the published REST and
+GraphQL APIs, including configured per-contract reconciliation. It preserves
+wire strings for exact amounts and has no runtime dependencies. A Rust SDK
+that reuses the policy compiler remains planned.
 
 ## 4. Implementation slices
 
