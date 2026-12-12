@@ -112,11 +112,13 @@ test("preserves exact typed fields and untouched raw contract text", async () =>
     { code: "schema_mismatch" });
   const raw = { type: "raw_json", value: '{"numericLiteral":9223372036854775807}' };
   assert.deepEqual((await capture({ items: [{ payload: raw }] }).client.contracts.list()).items[0].payload, raw);
-  const unsafe = createCantonGridClient({
-    baseUrl: "https://grid.example", token: fixtureBearer,
-    fetch: async () => new Response('{"generation":9223372036854775807}'),
-  });
-  await assert.rejects(unsafe.contracts.list(), { code: "invalid_response" });
+  for (const generation of ["9223372036854775807", "1e999"]) {
+    const unsafe = createCantonGridClient({
+      baseUrl: "https://grid.example", token: fixtureBearer,
+      fetch: async () => new Response(`{"generation":${generation}}`),
+    });
+    await assert.rejects(unsafe.contracts.list(), { code: "invalid_response" });
+  }
 });
 
 test("invalid credentials, aborted requests and invalid paths stay local", async () => {
@@ -135,6 +137,30 @@ test("invalid credentials, aborted requests and invalid paths stay local", async
   for (const baseUrl of ["http://grid.example", "https://a:b@grid.example", "https://grid.example/?token=x"]) {
     assert.throws(() => createCantonGridClient({ baseUrl, token: fixtureBearer }), TypeError);
   }
+});
+
+test("aborting during token refresh stops the request even if the provider hangs", async () => {
+  const controller = new AbortController();
+  let started;
+  let resolveToken;
+  const requested = new Promise(resolve => { started = resolve; });
+  let sends = 0;
+  const client = createCantonGridClient({
+    baseUrl: "https://grid.example",
+    token: signal => {
+      assert.equal(signal, controller.signal);
+      started();
+      return new Promise(resolve => { resolveToken = resolve; });
+    },
+    fetch: async () => { sends++; return Response.json({}); },
+  });
+  const health = client.health({ signal: controller.signal });
+  await requested;
+  controller.abort();
+  await assert.rejects(health, { name: "AbortError" });
+  resolveToken(fixtureBearer);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(sends, 0);
 });
 
 test("coverage loss is explicit and malformed or oversized responses fail closed", async () => {

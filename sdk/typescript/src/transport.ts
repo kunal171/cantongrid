@@ -73,7 +73,8 @@ async function readJson(response: Response): Promise<unknown> {
     return JSON.parse(text + decoder.decode(), (_key, value: unknown) => {
       // Source generation is a JSON integer on the current API. Reject an
       // out-of-range value instead of presenting a rounded identity.
-      if (typeof value === "number" && Number.isInteger(value) && !Number.isSafeInteger(value)) {
+      if (typeof value === "number" &&
+          (!Number.isFinite(value) || (Number.isInteger(value) && !Number.isSafeInteger(value)))) {
         throw new CantonGridError("invalid_response", response.status);
       }
       return value;
@@ -91,6 +92,29 @@ interface Request extends RequestOptions {
 
 export type Transport = <T extends object>(path: string, options?: Request) => Promise<T>;
 
+/** End the request even if the caller's asynchronous token provider ignores its signal. */
+async function readToken(credential: CantonGridOptions["token"], signal?: AbortSignal): Promise<string> {
+  if (typeof credential === "string") return credential;
+  if (!signal) return credential();
+  return new Promise((resolve, reject) => {
+    const abort = () => reject(signal.reason);
+    signal.addEventListener("abort", abort, { once: true });
+    Promise.resolve().then(() => {
+      signal.throwIfAborted();
+      return credential(signal);
+    }).then(
+      token => {
+        signal.removeEventListener("abort", abort);
+        resolve(token);
+      },
+      error => {
+        signal.removeEventListener("abort", abort);
+        reject(error);
+      },
+    );
+  });
+}
+
 /** Request only SDK-defined paths under the configured base URL. */
 export function createTransport(options: CantonGridOptions): Transport {
   const base = new URL(options.baseUrl);
@@ -107,7 +131,7 @@ export function createTransport(options: CantonGridOptions): Transport {
     signal?.throwIfAborted();
     let token;
     try {
-      token = typeof credential === "function" ? await credential(signal) : credential;
+      token = await readToken(credential, signal);
     } catch {
       signal?.throwIfAborted();
       throw new CantonGridError("authentication");
