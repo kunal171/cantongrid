@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add a dependency-free TypeScript SDK for the published REST and GraphQL
+  endpoints, with generated model type support and a Next.js server example.
+
 - Add offline multi-model preflight for grouped policies. Validate exact projected
   field types, reject overlapping templates, and fingerprint every selected model.
 
