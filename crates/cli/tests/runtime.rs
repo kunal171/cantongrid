@@ -26,6 +26,8 @@ mod reconciliation;
 mod relationships;
 #[path = "runtime/temporal.rs"]
 mod temporal;
+#[path = "runtime/typescript_sdk.rs"]
+mod typescript_sdk;
 use cantongrid_core::{
     authorization::{MAX_SOURCE_LEASE, SourceLease},
     config::{Plan, SourceContext, TemplateId},

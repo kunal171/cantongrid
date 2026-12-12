@@ -7,6 +7,7 @@
 * [Quickstart](guide/quickstart.md)
 * [LocalNet and the PoC](guide/localnet.md)
 * [API](guide/api.md)
+* [TypeScript SDK](guide/typescript-sdk.md)
 * [Models and aggregates](guide/models.md)
 * [Lineage, relationships, joins, history](guide/composition.md)
 * [Delivery and bootstrap](guide/delivery.md)

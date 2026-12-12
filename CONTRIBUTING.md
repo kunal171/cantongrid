@@ -83,3 +83,12 @@ Docs live under `docs/`; update `docs/SUMMARY.md` with navigation changes. Keep
 commands executable, distinguish available/planned behavior, and fix links when
 merging pages. [Publishing configuration](docs/README.md#publishing) uses the same
 Markdown for GitBook.
+
+## TypeScript SDK
+
+`npm --prefix sdk/typescript ci` installs the development compiler.
+Run `npm --prefix sdk/typescript test` for type and transport checks.
+With the owned PostgreSQL fixture configured through
+`CANTONGRID_DESTINATION_URL`, run `npm --prefix sdk/typescript run test:integration`.
+It installs the npm archive in a temporary app and exercises the real Rust API
+against synthetic source permissions and contracts.
