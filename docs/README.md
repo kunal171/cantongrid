@@ -1,10 +1,11 @@
 # CantonGrid
 
-CantonGrid is a Rust indexer for authorized Daml contracts on Canton.
-- **Storage:** it keeps active contracts and lifecycle history in PostgreSQL.
-- **APIs:** it serves REST and GraphQL scoped to each caller.
-- **Typed models:** it generates typed models, TypeScript and GraphQL from
-  declarative mappings.
+CantonGrid is an open-source application data layer for Canton.
+Define which Daml contracts and fields your app needs. CantonGrid keeps
+authorized state and lifecycle history in PostgreSQL, generates typed
+models for REST, GraphQL and TypeScript, and delivers resumable lifecycle
+events. Read access follows each caller's party grants. The 0.5 prerelease
+adds exact reconciliation checks.
 
 Outcomia is the first application example; the engine is generic.
 
