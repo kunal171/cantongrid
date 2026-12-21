@@ -41,8 +41,11 @@ jobs:
         run: python3 scripts/dev.py packages verify
       - name: Python syntax
         run: python3 -m compileall -q scripts repros examples/operations
-      - name: Start separate owned PostgreSQL fixture
-        run: python3 scripts/dev.py storage up
+      - name: Start owned PostgreSQL and initialize the synthetic PQS fixture
+        run: |
+          python3 scripts/dev.py storage up
+          docker compose -p cantongrid-storage -f dev/storage.compose.yaml exec -T postgres \
+            psql -U postgres -d postgres -v ON_ERROR_STOP=1 < crates/pqs/tests/fixtures/reader.sql
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
@@ -51,6 +54,7 @@ jobs:
       - name: PostgreSQL transaction and executable recovery tests
         env:
           CANTONGRID_DESTINATION_URL: host=127.0.0.1 port=5442 user=cantongrid_owner password=local-cantongrid-only dbname=cantongrid
+          CANTONGRID_TEST_PQS_FIXTURE_URL: host=127.0.0.1 port=5442 user=cantongrid_pqs_fixture_reader password=local-pqs-fixture-only dbname=cantongrid_pqs_fixture
         run: |
           cargo +1.100.0 test -p cantongrid-storage --locked --offline -- --ignored --test-threads=1
           cargo +1.100.0 test -p cantongrid-models --locked --offline -- --ignored
@@ -62,6 +66,9 @@ jobs:
           npm --prefix sdk/typescript ci --ignore-scripts --no-audit --no-fund
           npm --prefix sdk/typescript run test:integration
           cargo +1.100.0 test -p cantongrid-pqs destination_owner_cannot_be_used_as_a_source_reader --locked --offline -- --ignored
+          cargo +1.100.0 test -p cantongrid-pqs --test exercises --locked --offline -- --ignored visibility_gate_
+          cargo +1.100.0 test -p cantongrid-pqs --test lineage_gate --locked --offline -- --ignored
+          cargo +1.100.0 test -p cantongrid-pqs --test source_paging --locked --offline -- --ignored
       - name: Use pinned PostgreSQL tools for backup compatibility
         run: |
           mkdir -p .local/pg-tools
