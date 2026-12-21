@@ -1,11 +1,16 @@
 use super::*;
 use crate::Catalog;
-#[test]
-fn queries_are_exact_bounded_and_do_not_expose_definition_literals() {
-    let model = Catalog::parse(include_str!("../../assets/models/visibility.json"))
+
+fn visibility_model() -> Model {
+    Catalog::parse(include_str!("../../assets/models/visibility.json"))
         .unwrap()
         .models()[0]
-        .clone();
+        .clone()
+}
+
+#[test]
+fn queries_are_exact_bounded_and_do_not_expose_definition_literals() {
+    let model = visibility_model();
     let parse = |text: &str| serde_json::from_str::<QueryOptions>(text).unwrap();
     let a = model
         .validate_query(&parse(
@@ -42,10 +47,7 @@ fn queries_are_exact_bounded_and_do_not_expose_definition_literals() {
 /// Single-object/list requests normalize identically, but key priority remains meaningful.
 #[test]
 fn compound_sort_order_is_bounded_unique_and_cursor_bound() {
-    let model = Catalog::parse(include_str!("../../assets/models/visibility.json"))
-        .unwrap()
-        .models()[0]
-        .clone();
+    let model = visibility_model();
     let query = |s: &str| serde_json::from_str::<QueryOptions>(s).unwrap();
     let one = model
         .validate_query(&query(r#"{"sort":{"field":"amount"}}"#))

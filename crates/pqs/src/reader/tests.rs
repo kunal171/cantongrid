@@ -59,3 +59,79 @@ fn cursor_keeps_same_offset_ties_and_fails_on_pruning_or_regression() {
     let decoded: Cursor = serde_json::from_str(&serde_json::to_string(&c).unwrap()).unwrap();
     assert_eq!((decoded.offset, decoded.pk), (15, 42));
 }
+
+#[test]
+fn atomic_budget_covers_creation_provenance_even_without_lifecycle_rows() {
+    assert_eq!(transaction_target(&[], &[12; 32], &[12; 32]), Ok(Some(12)));
+    assert_eq!(
+        transaction_target(&[], &[12; 32], &[12; 33]),
+        Err(InspectError::Limit)
+    );
+    assert_eq!(
+        transaction_target(&[11], &[12; 32], &[12; 33]),
+        Ok(Some(11))
+    );
+    assert_eq!(
+        transaction_target(&[], &[], &[0, 12]),
+        Err(InspectError::Bounds)
+    );
+}
+
+#[test]
+fn wrong_reader_profiles_and_out_of_range_pages_fail_before_connecting() {
+    use cantongrid_core::{authorization::MAX_SOURCE_LEASE, config::SourceContext};
+    let plain = Plan::pqs(
+        SourceContext::new("reader-profile".into(), "synthetic".into(), 1).unwrap(),
+        [PartyId::new("A").unwrap()].into(),
+        [TemplateId {
+            package_id: "0".repeat(64),
+            module: "Demo".into(),
+            entity: "T".into(),
+        }]
+        .into(),
+    )
+    .unwrap();
+    let exercises = plain.clone().with_exercises().unwrap();
+    let lineage = exercises.clone().with_lineage().unwrap();
+    let now = Instant::now();
+    let lease = SourceLease::from_verified(
+        plain.context().binding(),
+        plain.source_parties().cloned(),
+        now,
+        MAX_SOURCE_LEASE,
+        now + MAX_SOURCE_LEASE,
+    )
+    .unwrap();
+    // An invalid credential reference would give Configuration if any probe opened SQL.
+    let variable = "invalid";
+    for limit in [0, 65, usize::MAX] {
+        assert!(matches!(
+            page_env(variable, &plain, &lease, None, limit),
+            Err(InspectError::Bounds)
+        ));
+        assert!(matches!(
+            exercise_page_env(variable, &exercises, &lease, None, limit),
+            Err(InspectError::Bounds)
+        ));
+        assert!(matches!(
+            lineage_page_env(variable, &lineage, &lease, None, limit),
+            Err(InspectError::Bounds)
+        ));
+    }
+    assert!(matches!(
+        page_env(variable, &lineage, &lease, None, 1),
+        Err(InspectError::Bounds)
+    ));
+    assert!(matches!(
+        exercise_page_env(variable, &plain, &lease, None, 1),
+        Err(InspectError::Bounds)
+    ));
+    assert!(matches!(
+        exercise_page_env(variable, &lineage, &lease, None, 1),
+        Err(InspectError::Bounds)
+    ));
+    assert!(matches!(
+        lineage_page_env(variable, &exercises, &lease, None, 1),
+        Err(InspectError::Bounds)
+    ));
+}

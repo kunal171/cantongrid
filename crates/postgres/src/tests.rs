@@ -30,3 +30,34 @@ fn rejects_remote_implicit_and_override_connections_without_network_calls() {
     assert!(!first.contains("password") && !first.contains("first"));
     assert!(!DatabaseError::Connection.to_string().contains("synthetic"));
 }
+
+#[test]
+fn physical_identity_normalizes_default_ports_and_rejects_missing_scope() {
+    let identity = identity_local("postgresql://reader:synthetic@127.0.0.1/source").unwrap();
+    assert_eq!(
+        identity_local("host=127.0.0.1 port=5432 user=reader dbname=source").unwrap(),
+        identity
+    );
+    for settings in [
+        "host=127.0.0.1 user=another_reader dbname=source",
+        "host=127.0.0.1 user=reader dbname=another_source",
+        "host=::1 user=reader dbname=source",
+    ] {
+        assert_ne!(identity_local(settings).unwrap(), identity);
+    }
+    for settings in [
+        "host=127.0.0.1 dbname=source",
+        "host=127.0.0.1 user=reader",
+        "postgresql://reader:synthetic@localhost/source",
+        "host=127.0.0.1,::1 user=reader dbname=source",
+    ] {
+        assert_eq!(
+            identity_local(settings).err(),
+            Some(DatabaseError::Configuration)
+        );
+    }
+    assert_eq!(
+        identity_env("CANTONGRID_lowercase").err(),
+        Some(DatabaseError::Configuration)
+    );
+}

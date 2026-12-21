@@ -56,3 +56,54 @@ fn unsafe_and_ambiguous_paths_are_rejected() {
     assert!(safe_path("package/main.dalf"));
     assert!(safe_path("META-INF/"));
 }
+
+#[test]
+fn package_budget_accepts_the_exact_limit_and_rejects_one_more() {
+    let document = |count| {
+        let dalfs = (0..count)
+            .map(|i| format!("deps/{i}.dalf"))
+            .collect::<Vec<_>>()
+            .join(",");
+        format!("{HEADER}Main-Dalf: deps/0.dalf\nDalfs: {dalfs}\n")
+    };
+    assert_eq!(
+        parse(document(MAX_PACKAGES).as_bytes())
+            .unwrap()
+            .dalfs
+            .len(),
+        MAX_PACKAGES
+    );
+    assert_eq!(
+        parse(document(MAX_PACKAGES + 1).as_bytes()),
+        Err(MetadataError::Limit)
+    );
+}
+
+#[test]
+fn malformed_encoding_and_orphan_continuations_fail_before_package_selection() {
+    let normal = format!("{HEADER}Main-Dalf: a.dalf\nDalfs: a.dalf\n");
+    assert_eq!(parse(b"\xff"), Err(MetadataError::Manifest));
+    assert_eq!(
+        parse(format!(" orphan\n{normal}").as_bytes()),
+        Err(MetadataError::Manifest)
+    );
+    assert_eq!(
+        parse(
+            normal
+                .replace("Manifest-Version", "Manifest Version")
+                .as_bytes()
+        ),
+        Err(MetadataError::Manifest)
+    );
+
+    let mut padded = normal;
+    let field = "Note: ";
+    let padding = MAX_MANIFEST_BYTES - padded.len() - field.len() - 1;
+    padded.push_str(field);
+    padded.push_str(&"x".repeat(padding));
+    padded.push('\n');
+    assert_eq!(padded.len(), MAX_MANIFEST_BYTES);
+    assert_eq!(parse(padded.as_bytes()).unwrap().main, "a.dalf");
+    padded.push('\n');
+    assert_eq!(parse(padded.as_bytes()), Err(MetadataError::Limit));
+}

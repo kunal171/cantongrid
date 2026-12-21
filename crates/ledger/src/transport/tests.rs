@@ -37,3 +37,27 @@ fn endpoint_policies_reject_plaintext_remote_and_credential_bearing_urls() {
             .is_ok()
     );
 }
+
+#[test]
+fn local_health_urls_require_an_explicit_port_and_the_configured_path() {
+    for endpoint in [
+        "http://127.0.0.1/readyz",
+        "http://[::1]:5001/readyz",
+        "http://127.0.0.1:5001/readyz/",
+        "http://127.0.0.1:5001/%72eadyz",
+        "http://127.0.0.1:5001/readyz?format=json",
+        "http://127.0.0.1:5001/readyz#fragment",
+    ] {
+        assert!(
+            TransportPolicy::LocalnetHttp
+                .endpoint(endpoint, "/readyz")
+                .is_err(),
+            "{endpoint}"
+        );
+    }
+    let ready = TransportPolicy::LocalnetHttp
+        .endpoint("http://127.0.0.1:5001/readyz", "/readyz")
+        .unwrap();
+    assert_eq!(ready.path(), "/readyz");
+    assert_eq!(ready.port(), Some(5001));
+}

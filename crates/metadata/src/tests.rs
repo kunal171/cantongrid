@@ -526,3 +526,5 @@ fn archive_order_does_not_change_signature_order() {
     assert_eq!(metadata.packages, reordered.packages);
     assert_ne!(metadata.artifact_sha256, reordered.artifact_sha256);
 }
+
+mod decode_cases;
