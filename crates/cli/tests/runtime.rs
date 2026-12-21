@@ -4,6 +4,8 @@
 mod access;
 #[path = "runtime/aggregates.rs"]
 mod aggregates;
+#[path = "runtime/authentication.rs"]
+mod authentication;
 #[path = "runtime/bootstrap.rs"]
 mod bootstrap;
 #[path = "runtime/delivery.rs"]
@@ -104,8 +106,19 @@ fn clock() -> u64 {
         .unwrap()
         .as_secs()
 }
+fn sign_claims(claims: &Json, key: &str) -> String {
+    encode(
+        &Header::new(Algorithm::HS256),
+        claims,
+        &EncodingKey::from_secret(key.as_bytes()).unwrap(),
+    )
+    .unwrap()
+}
 fn jwt(subject: &str, key: &str, expires: u64) -> String {
-    encode(&Header::new(Algorithm::HS256),&json!({"sub":subject,"iss":"owned-tests","aud":"owned-api","exp":expires,"iat":clock().saturating_sub(10)}),&EncodingKey::from_secret(key.as_bytes()).unwrap()).unwrap()
+    sign_claims(
+        &json!({"sub":subject,"iss":"owned-tests","aud":"owned-api","exp":expires,"iat":clock().saturating_sub(10)}),
+        key,
+    )
 }
 
 /// A finite-memory fake source supports only authenticated GET user/rights and readiness.
