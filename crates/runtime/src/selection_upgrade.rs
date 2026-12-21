@@ -316,3 +316,6 @@ fn verify_manifest(prepared: &Prepared, manifest: &UpgradeManifest) -> Result<()
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod tests;

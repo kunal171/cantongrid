@@ -314,3 +314,69 @@ fn temporal_additive_baselines_raise_the_floor_and_excess_upgrade_history_fails_
         Some(StoreError::TemporalUnavailable)
     );
 }
+
+#[test]
+#[ignore = "requires owned PostgreSQL; synthetic source authority"]
+fn temporal_reads_reject_a_snapshot_restart_or_regression_inside_a_complete_journal() {
+    let s = Scenario::visibility();
+    let plan = &s.plans[0];
+    let mut store = s.open();
+    let mut first = s.create(&position(10), "first", PAYLOAD);
+    origin(&mut first, 2, true);
+    store.apply_authorized(plan, &first, &s.lease()).unwrap();
+    for boundary in [20, 30] {
+        let batch = Batch {
+            context: plan.context().clone(),
+            position: position(boundary),
+            events: vec![],
+        };
+        store.apply_authorized(plan, &batch, &s.lease()).unwrap();
+    }
+    let authority = s.lease();
+    let caller = caller(plan, &["A"]);
+    let read = |store: &mut Store| {
+        store.read_as_of(
+            plan,
+            &caller,
+            &authority,
+            TemporalQuery {
+                offset: 15,
+                after: None,
+                limit: 1,
+            },
+        )
+    };
+    let key = stream_key(plan).0;
+    let original = store.checkpoint(plan).unwrap();
+    assert_eq!(read(&mut store).unwrap().visible_total, 1);
+
+    let snapshot =
+        serde_json::json!({"snapshot":true,"boundary":20,"through":20,"offset":20,"pk":1})
+            .to_string();
+    for corrupted in [snapshot, position(9)] {
+        // Revise one middle journal row while keeping its count and final checkpoint unchanged.
+        assert_eq!(
+            store
+                .client
+                .execute(
+                    "UPDATE cantongrid.batches SET position=$2 WHERE stream_key=$1 AND revision=2",
+                    &[&key, &corrupted],
+                )
+                .unwrap(),
+            1
+        );
+        assert_eq!(
+            read(&mut store).err(),
+            Some(StoreError::TemporalUnavailable)
+        );
+        assert_eq!(store.checkpoint(plan).unwrap(), original);
+    }
+    store
+        .client
+        .execute(
+            "UPDATE cantongrid.batches SET position=$2 WHERE stream_key=$1 AND revision=2",
+            &[&key, &position(20)],
+        )
+        .unwrap();
+    assert_eq!(read(&mut store).unwrap().visible_total, 1);
+}

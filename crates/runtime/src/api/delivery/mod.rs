@@ -101,3 +101,6 @@ enum Stored {
     Page(DeliveryPage),
     Done,
 }
+
+#[cfg(test)]
+mod tests;

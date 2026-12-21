@@ -124,3 +124,6 @@ pub(crate) fn calculate(
         _ => Err(ModelError::Type),
     }
 }
+
+#[cfg(test)]
+mod tests;

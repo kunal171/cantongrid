@@ -5,6 +5,41 @@ lives. Results are dated records, not tests rerun when the page changes. The ful
 dated record for each milestone (test counts, commands and findings) is kept at
 tag [`v0.5.0-alpha.2`](https://github.com/kunal171/cantongrid/blob/v0.5.0-alpha.2/docs/verification.md).
 
+## Rust coverage audit (2026-12-21)
+
+Tarpaulin 0.39.0 used LLVM instrumentation with Rust 1.100.0 and
+PostgreSQL 17.12. Both measurements used graceful API fixture shutdown, so
+coverage includes requests handled by the CLI server subprocesses.
+
+| Rust source | Baseline | After |
+| --- | --- | --- |
+| Workspace | 82.42% (8,716/10,575) | 84.23% (8,907/10,575) |
+| PQS | 20.54% (83/404) | 58.91% (238/404) |
+| Runtime | 77.52% (2,097/2,705) | 78.19% (2,115/2,705) |
+
+The audit passed 302 Rust tests with offline inputs, an owned destination,
+and a synthetic schema-041 source. The packaged TypeScript SDK integration
+and the real PoC DAR check also passed in separate runs.
+
+Remaining gaps include the full runtime package handoff, real PQS exercise
+and lineage reads, retained LocalNet checks, and the performance benchmark.
+See [developer coverage commands](../CONTRIBUTING.md#rust-coverage).
+
+### PQS fixture follow-up
+
+The same workspace run passed **310 Rust tests** after adding eight source
+regressions. Workspace line coverage rose from **84.23% to 85.62%**
+(9,054/10,575). PQS rose from **58.91% to 92.82%** (375/404), with 260 of
+271 lines in its reader and all 38 lines in retained-window reconciliation.
+
+The synthetic PostgreSQL source covered atomic receipt replay, hidden and
+divulged creation evidence, contradictory subtree metadata, and exact node
+and byte limits. CI runs these cases in the existing source-paging suite.
+The PQS percentage measures CantonGrid's Rust connector. The schema-041
+fixture is synthetic, so this run leaves upstream Canton PQS unmeasured.
+Real Canton exercise and lineage reads and the full runtime package handoff
+remain live-source checks.
+
 ## Environment
 
 | Component | Tested version |

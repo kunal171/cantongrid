@@ -189,6 +189,10 @@ impl Fixture {
     pub fn token(&self, subject: &str) -> String {
         jwt(subject, &self.key, clock() + 600)
     }
+    /// Sign synthetic claims for negative tests without exposing the fixture's key.
+    pub fn sign_claims(&self, claims: &Json) -> String {
+        sign_claims(claims, &self.key)
+    }
     /// Reuse the common HTTP client and its bounded response parser.
     pub fn get(&self, path: &str, subject: &str) -> (u16, Json) {
         request(
