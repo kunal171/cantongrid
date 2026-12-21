@@ -1,0 +1,12 @@
+[coverage]
+engine = "Llvm"
+locked = true
+skip-clean = true
+# Include the CLI server that the HTTP integration tests spawn.
+follow-exec = true
+target-dir = "target/tarpaulin"
+output-dir = "target/tarpaulin"
+out = ["Json"]
+# Measure crate code without counting dedicated test modules or benchmarks.
+include-files = ["crates/*/src/**/*.rs"]
+exclude-files = ["**/tests.rs", "**/*_tests.rs", "**/tests/**", "**/benchmark.rs"]

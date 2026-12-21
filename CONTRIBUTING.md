@@ -48,21 +48,31 @@ An ignored test is not a passing test until executed.
 
 ## Rust coverage
 
-Use Tarpaulin with the pinned Rust toolchain. Keep the report under the Cargo
-target directory.
+From the workspace root, use Tarpaulin 0.39.0 with the pinned Rust toolchain.
+[tarpaulin.toml](tarpaulin.toml) enables LLVM coverage for the crate code,
+includes spawned CLI servers, and reuses its own build directory.
 
 ```bash
-cargo tarpaulin --workspace --engine llvm --follow-exec --locked --skip-clean \
-  --target-dir target/tarpaulin --out Json --output-dir target/tarpaulin \
-  --include-files 'crates/*/src/**/*.rs' \
-  --exclude-files '**/tests.rs' '**/*_tests.rs' '**/tests/**' '**/benchmark.rs'
+cargo install cargo-tarpaulin --version 0.39.0 --locked
+cargo tarpaulin --workspace
 ```
 
-The default run covers offline tests. Follow the [PostgreSQL CI steps](.github/workflows/ci.yml)
-to run database-dependent cases, including the read-only reader against a synthetic
-schema-041 database. Measure those runs with their fixture variables and test
-filters. Line coverage shows which source lines ran. Review failure paths and
-state invariants separately.
+The workspace command runs the default tests and writes
+`target/tarpaulin/tarpaulin-report.json`. For database coverage, follow the
+[PostgreSQL CI steps](.github/workflows/ci.yml) to load the disposable fixtures
+and set their connection variables. For example, measure the synthetic PQS
+reader tests after setting `CANTONGRID_TEST_PQS_FIXTURE_URL`:
+
+```bash
+cargo tarpaulin -p cantongrid-pqs --test source_paging \
+  --output-dir target/tarpaulin/pqs-fixture -- --ignored
+```
+
+This targeted report covers the CantonGrid reader code exercised by that
+suite. Compare line coverage only across runs with the same test selection
+and fixtures, and review state invariants separately. See the
+[coverage audit](docs/verification.md#rust-coverage-audit-2026-12-21) for the
+measured workspace and PQS results.
 
 ## Change requirements
 

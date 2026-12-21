@@ -35,6 +35,8 @@ regressions. Workspace line coverage rose from **84.23% to 85.62%**
 The synthetic PostgreSQL source covered atomic receipt replay, hidden and
 divulged creation evidence, contradictory subtree metadata, and exact node
 and byte limits. CI runs these cases in the existing source-paging suite.
+The PQS percentage measures CantonGrid's Rust connector. The schema-041
+fixture is synthetic, so this run leaves upstream Canton PQS unmeasured.
 Real Canton exercise and lineage reads and the full runtime package handoff
 remain live-source checks.
 
