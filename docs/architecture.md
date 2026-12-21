@@ -153,6 +153,8 @@ Apply cache configuration changes on restart.
 api:
   cache:
     default_policy: "off"
+    max_retained_payload_mib: 64
+    max_concurrent_fills: 8
     policies:
       local:
         backend: memory
@@ -178,10 +180,13 @@ api:
         policy: "off"
 ```
 
-The memory budget applies per API process. Size and eviction for a shared cache
-are configured on the cache server. TTL limits entry retention. PostgreSQL
-determines whether an entry is still current. The shared backend gets its
-endpoint and credentials from the named environment variable. Use verified TLS
+Set a process-wide limit on retained memory-cache payloads alongside per-policy
+weights, per-entry limits and a separate budget for concurrent fills. Measure
+process memory to account for keys, eviction overhead and responses in flight.
+Configure shared-cache memory and eviction on the cache server. TTL limits
+entry retention. PostgreSQL determines whether an entry is still current.
+The shared backend gets its endpoint and credentials from the named environment
+variable. Use verified TLS
 for remote endpoints and restrict the cache account to its key prefix. With
 `bypass`, a timeout or backend error runs the normal SQL query. Operators who
 require the backend can choose `unavailable` to return HTTP 503 instead.
@@ -192,45 +197,95 @@ Operators select that name in a policy and supply the provider's settings there.
 
 ```mermaid
 flowchart LR
-    A[Check caller grants and source health] --> B[Resolve policy and read current model version]
-    B --> C{Usable cache entry?}
-    C -->|Hit| E[Build response with a fresh cursor]
-    C -->|Miss or bypass| D[Read page and count from PostgreSQL]
+    A[Check caller grants, source health and query options] --> B{Eligible cache policy?}
+    B -->|Off or ineligible| D[Read page and count in PostgreSQL]
+    B -->|Enabled| V[Read current model version from PostgreSQL]
+    V --> H{Usable cache entry?}
+    H -->|Hit| E[Build response with a fresh cursor]
+    H -->|Miss or backend bypass| M[Coalesce equivalent reads and cache eligible results]
     D --> E
-    E --> F[Recheck authorization before sending]
+    M --> E
+    E --> F[Run final guards and enforce response limits]
 ```
 
 Use the existing caller authorization binding and normalized query semantics.
 Key each entry by deployment and destination identity, source generation,
-caller binding, model revision, query options, page size and data version.
+caller binding, model revision, policy fingerprint, query options, page size
+and data version.
 Keep versions and cache status private. Store the successful page, count and
-unsigned continuation position. Sign a new cursor after authentication and
-keep `Cache-Control: no-store` on the response.
+unsigned continuation position together as an immutable typed value. Preserve
+exact numeric strings, row order, `visibleTotal` and model fingerprints across
+hits and misses. Let each transport shape its response, issue a fresh cursor,
+and apply its existing authorization and encoding guards. Keep
+`Cache-Control: no-store` on the response.
 
-Read the data version and any miss result from the same repeatable-read
-snapshot. A fill that completes after a newer commit can populate only its
-original version. Validate the version against committed destination state on
-each hit. Evaluate the existing stream revision and model binding activation
-as the first version source. If a dedicated version is needed, update it in
-the same transaction as the projection. Cover ingestion, promotion, rollback,
-selection handoff and database restore before enabling result caching. Rotate
-the cache namespace on restore or destination replacement to invalidate old
-shared entries.
+A hit serves data as of its version check against the authoritative destination.
+Read a miss's data version, page and exact count in one repeatable-read snapshot.
+If ingestion advances between the lookup and the miss query, publish the page
+under the version read with its rows. A late fill stays under its original
+version. Test the existing stream revision and model binding activation as the
+first version source. If a dedicated version is needed, update it in the same
+transaction as the projection. Verify that cache reads preserve source-prefix,
+schema and upgrade-gate checks. Cover ingestion, promotion, rollback, selection
+handoff and database restore. Rotate the cache namespace on restore or
+destination replacement to invalidate old shared entries.
+
+### Throughput design
+
+- **Reuse database connections.** `Store::open_env` currently connects and
+  verifies the destination on every open. Measure a bounded read pool with the
+  current schema and ownership checks intact. Size the aggregate pool across
+  API replicas so the indexer and maintenance retain capacity. Replace the pool
+  when the destination settings or credentials change. Return the connection
+  before a Redis call, a wait for another fill or response encoding.
+- **Keep the hit path small.** Use a short validated metadata read and one
+  backend lookup to skip the row and exact-count SQL. Cache an immutable value
+  for memory hits so sharing it avoids cloning the full page. Reuse a compiled
+  GraphQL schema only for the same freshly authorized set of active bindings.
+  Measure connection and schema reuse independently of the result cache.
+- **Bound work during misses.** Share one fill per authorized versioned key
+  within a process. Give each waiter its own authorization and deadline. Keep
+  the database permit until blocking work exits and apply PostgreSQL statement
+  and lock timeouts. Bound cache calls, queued waiters and fallback queries so
+  a cold cache or backend outage respects the same admission budget. After
+  repeated backend failures, pause lookups and writes briefly and allow one
+  recovery probe instead of paying a timeout on every request.
+- **Keep uncached reads efficient.** Profile query plans for the first reference
+  models under ingestion. Review indexes against actual visibility predicates,
+  sort order and exact counts. Measure their write cost before adopting them.
+  With caching off or the query ineligible, use the ordinary read path without
+  a separate cache version lookup.
+
+See [PostgreSQL snapshot isolation](https://www.postgresql.org/docs/17/transaction-iso.html#XACT-REPEATABLE-READ)
+and the [Tokio blocking task behavior](https://docs.rs/tokio/latest/tokio/task/fn.spawn_blocking.html).
 
 ### Implementation milestones
 
 | Milestone | Deliverable and acceptance |
 | --- | --- |
-| Baseline and config | Measure authorization, database connection setup, schema construction and row/count SQL separately. Add config validation and check that existing configs still work with caching off. |
+| Baseline and config | Measure authorization, database connection setup, schema construction and row/count SQL separately. Compare bounded connection and immutable schema reuse with the current path. Add config validation and check that existing configs still work with caching off. |
 | Embedded cache | Prototype bounded memory with Moka for allowlisted first pages and full-source callers. Coalesce concurrent misses for the same authorized version. Verify count and cursor parity, expiry, oversize bypass, revocation, source outage and concurrent updates. |
 | Shared cache | Add one optional Redis-compatible adapter with bounded operations. Verify Redis and Valkey compatibility and test two API replicas through cache outages, rolling restart, model changes and restore. |
 | Party subsets and custom providers | Verify that a change visible only to another party leaves the caller's cache version unchanged. Give Rust hosts a typed provider contract for lookup and expiring writes. Keep policy, authorization, version checks and response encoding in the runtime. |
 
-Before rollout, compare cache-off, memory and shared-cache runs with warm and
-cold reads and active ingestion. Record p95 latency, SQL query count, hit rate
-and memory use. Review dependencies and any owned-destination schema changes
-before implementation. The standalone cache lookup benchmark measures backend
-GET latency. This gate measures the full CantonGrid request.
+### Release benchmark
+
+Measure the full REST and GraphQL request paths in a release build. Compare the
+current baseline, cache-off with any connection or schema reuse, embedded memory,
+and the shared backend with at least two replicas. Use identical data, grants,
+query mix and database connection budgets. Run repeated first pages, diverse
+filters, cold starts, active ingestion and shared-cache outages. Compare each
+mode at the same load and find the sustained throughput at the same latency
+and error targets.
+
+Record requests per second, p50/p95/p99, pool wait, SQL calls per request,
+hit rate, process and backend memory, and ingestion lag. Require matching row
+order, values and counts at the same snapshot, equivalent cursor behavior, and
+passing authorization and version tests. Ship a backend when it reduces API
+latency or database work for its target workload. Check that cache-off and
+fallback runs stay within the measured baseline variation at normal load and
+that overload stays bounded. Review dependencies and owned-destination schema
+changes before implementation.
 
 ## Delivery and history
 
