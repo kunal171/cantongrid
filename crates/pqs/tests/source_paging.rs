@@ -1,4 +1,7 @@
 //! The real reader and SQL run against a synthetic schema-041 fixture under a restricted role.
+#[path = "source_paging/tree.rs"]
+mod tree;
+
 use cantongrid_core::{
     authorization::{MAX_SOURCE_LEASE, SourceLease},
     config::{Plan, SourceContext, TemplateId},
@@ -148,5 +151,41 @@ fn qualified_reader_can_observe_bounds_but_neither_inspection_nor_snapshot_claim
             .events
             .iter()
             .all(|event| event.origin.as_ref().unwrap().snapshot_observation)
+    );
+}
+
+#[test]
+#[ignore = "requires the synthetic schema-041 PostgreSQL source fixture"]
+fn retained_window_distinguishes_set_drift_from_missing_or_unavailable_offsets() {
+    use cantongrid_pqs::reconcile_env;
+
+    let consistent = reconcile_env(SOURCE, 2, Some(5)).unwrap();
+    assert_eq!((consistent.after_offset, consistent.through_offset), (2, 5));
+    assert!(consistent.created_rows > 0);
+    assert_eq!(
+        consistent.observed_active_rows,
+        consistent.baseline_rows + consistent.created_rows
+    );
+    assert!(consistent.retained_interval_consistent);
+    assert!(!consistent.concurrent_handoff_verified);
+
+    // The fixture's ending active inventory contains an extra divulged-only row which the
+    // forward create set omits. The report records a count and leaves the interval unverified.
+    let inconsistent = reconcile_env(SOURCE, 10, None).unwrap();
+    assert_eq!(inconsistent.through_offset, 20);
+    assert_eq!(
+        (inconsistent.missing_rows, inconsistent.unexpected_rows),
+        (0, 1)
+    );
+    assert!(!inconsistent.retained_interval_consistent);
+    assert_eq!(inconsistent.coverage, "retained_interval_only");
+
+    assert_eq!(
+        reconcile_env(SOURCE, 0, Some(5)).unwrap_err(),
+        InspectError::Gap
+    );
+    assert_eq!(
+        reconcile_env(SOURCE, 10, Some(21)).unwrap_err(),
+        InspectError::Bounds
     );
 }
