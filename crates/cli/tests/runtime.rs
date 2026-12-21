@@ -62,11 +62,31 @@ struct Running {
     stop: Arc<AtomicBool>,
     source: Option<thread::JoinHandle<()>>,
 }
+/// Let ordinary API fixture shutdown flush its coverage counters and close the listener.
+fn stop_api(child: &mut Child) {
+    #[cfg(unix)]
+    if Command::new("kill")
+        .args(["-s", "INT", &child.id().to_string()])
+        .status()
+        .is_ok_and(|status| status.success())
+    {
+        let deadline = Instant::now() + Duration::from_secs(2);
+        while Instant::now() < deadline {
+            match child.try_wait() {
+                Ok(Some(_)) => return,
+                Ok(None) => thread::sleep(Duration::from_millis(10)),
+                Err(_) => break,
+            }
+        }
+    }
+    let _ = child.kill();
+    let _ = child.wait();
+}
+
 impl Drop for Running {
     fn drop(&mut self) {
         if let Some(child) = &mut self.child {
-            let _ = child.kill();
-            let _ = child.wait();
+            stop_api(child);
         }
         self.stop.store(true, Ordering::Relaxed);
         if let Some(t) = self.source.take() {
