@@ -135,6 +135,103 @@ flowchart LR
 - **Sync:** reuses it, together with the model compiler. Removals and type changes
   stop generation, and renames are never guessed.
 
+## Planned query cache
+
+Cache the first page and exact filtered count of current model queries in the
+shared REST and GraphQL read path. Embedded memory runs inside `cantongrid serve`.
+Operators can use a Redis or Valkey endpoint to share entries across replicas.
+Rust hosts can register a provider compiled into their app.
+
+### Configuration
+
+This draft shows the `api.cache` section. The default is `off`. An exact
+model-and-operation rule overrides a model-wide rule, then the default applies.
+Validate policy references, duplicate rules and resource limits at startup.
+Apply cache configuration changes on restart.
+
+```yaml
+api:
+  cache:
+    default_policy: "off"
+    policies:
+      local:
+        backend: memory
+        ttl_seconds: 10
+        max_weight_mib: 32
+        max_entry_kib: 256
+      shared:
+        backend: redis
+        endpoint_env: CANTONGRID_CACHE_URL
+        key_prefix: outcomia:production
+        ttl_seconds: 30
+        max_entry_kib: 256
+        timeout_ms: 25
+        on_error: bypass
+    rules:
+      - model: outcomia.market_summary
+        operation: query
+        policy: local
+      - model: outcomia.club_dashboard
+        operation: query
+        policy: shared
+      - model: outcomia.positions
+        policy: "off"
+```
+
+The memory budget applies per API process. Size and eviction for a shared cache
+are configured on the cache server. TTL limits entry retention. PostgreSQL
+determines whether an entry is still current. The shared backend gets its
+endpoint and credentials from the named environment variable. Use verified TLS
+for remote endpoints and restrict the cache account to its key prefix. With
+`bypass`, a timeout or backend error runs the normal SQL query. Operators who
+require the backend can choose `unavailable` to return HTTP 503 instead.
+Rust hosts register their provider under a name and validate its settings.
+Operators select that name in a policy and supply the provider's settings there.
+
+### Read pipeline
+
+```mermaid
+flowchart LR
+    A[Check caller grants and source health] --> B[Resolve policy and read current model version]
+    B --> C{Usable cache entry?}
+    C -->|Hit| E[Build response with a fresh cursor]
+    C -->|Miss or bypass| D[Read page and count from PostgreSQL]
+    D --> E
+    E --> F[Recheck authorization before sending]
+```
+
+Use the existing caller authorization binding and normalized query semantics.
+Key each entry by deployment and destination identity, source generation,
+caller binding, model revision, query options, page size and data version.
+Keep versions and cache status private. Store the successful page, count and
+unsigned continuation position. Sign a new cursor after authentication and
+keep `Cache-Control: no-store` on the response.
+
+Read the data version and any miss result from the same repeatable-read
+snapshot. A fill that completes after a newer commit can populate only its
+original version. Validate the version against committed destination state on
+each hit. Evaluate the existing stream revision and model binding activation
+as the first version source. If a dedicated version is needed, update it in
+the same transaction as the projection. Cover ingestion, promotion, rollback,
+selection handoff and database restore before enabling result caching. Rotate
+the cache namespace on restore or destination replacement to invalidate old
+shared entries.
+
+### Implementation milestones
+
+| Milestone | Deliverable and acceptance |
+| --- | --- |
+| Baseline and config | Measure authorization, database connection setup, schema construction and row/count SQL separately. Add config validation and check that existing configs still work with caching off. |
+| Embedded cache | Prototype bounded memory with Moka for allowlisted first pages and full-source callers. Coalesce concurrent misses for the same authorized version. Verify count and cursor parity, expiry, oversize bypass, revocation, source outage and concurrent updates. |
+| Shared cache | Add one optional Redis-compatible adapter with bounded operations. Verify Redis and Valkey compatibility and test two API replicas through cache outages, rolling restart, model changes and restore. |
+| Party subsets and custom providers | Verify that a change visible only to another party leaves the caller's cache version unchanged. Give Rust hosts a typed provider contract for lookup and expiring writes. Keep policy, authorization, version checks and response encoding in the runtime. |
+
+Before rollout, compare cache-off, memory and shared-cache runs with warm and
+cold reads and active ingestion. Record p95 latency, SQL query count, hit rate
+and memory use. Review dependencies and any owned-destination schema changes
+before implementation. The standalone cache lookup benchmark measures backend
+GET latency. This gate measures the full CantonGrid request.
+
 ## Delivery and history
 
 - **Temporal reads:** rebuild membership at an acknowledged offset from immutable
