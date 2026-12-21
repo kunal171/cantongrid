@@ -46,10 +46,31 @@ serially because they share the destination's installation lock. LocalNet
 checks need their own matching credentials and setup; see [tools](scripts/README.md).
 An ignored test is not a passing test until executed.
 
+## Rust coverage
+
+Use Tarpaulin with the pinned Rust toolchain. Keep the report under the Cargo
+target directory.
+
+```bash
+cargo tarpaulin --workspace --engine llvm --follow-exec --locked --skip-clean \
+  --target-dir target/tarpaulin --out Json --output-dir target/tarpaulin \
+  --include-files 'crates/*/src/**/*.rs' \
+  --exclude-files '**/tests.rs' '**/*_tests.rs' '**/tests/**' '**/benchmark.rs'
+```
+
+The default run covers offline tests. Follow the [PostgreSQL CI steps](.github/workflows/ci.yml)
+to run database-dependent cases, including the read-only reader against a synthetic
+schema-041 database. Measure those runs with their fixture variables and test
+filters. Line coverage shows which source lines ran. Review failure paths and
+state invariants separately.
+
 ## Change requirements
 
 - Use small commits. Add regression tests for behavior, privacy, precision or
   recovery changes. Comment data structures, functions and non-obvious calculations.
+- Keep unit tests in dedicated files such as `module/tests.rs` and public
+  workflows under `crates/<crate>/tests/`. Reuse local fixtures across related
+  scenarios.
 - Keep source/caller permissions independent. Unknown rights fail closed; counts,
   cursors and errors must not reveal inaccessible records.
 - Preserve exact values, source-local positions and atomic state/checkpoint/outbox.
