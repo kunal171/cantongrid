@@ -37,6 +37,14 @@ for v1.0.
 - **Target:** design in v0.6, implementation by v0.7, because DAR evolution (D3)
   touches the same compiler.
 
+## Configurable query cache
+
+Compare the current model read path with bounded connection reuse first. Then
+ship an embedded cache, an optional Redis or Valkey backend, and a provider
+interface for Rust hosts. Operators select policies per model or operation.
+Rollout requires output parity and measurable gains on the full API workload.
+See the [cache pipeline and milestones](architecture.md#planned-query-cache).
+
 ## v0.6 — Historical state, explorer and inspection
 
 **Builds on:**
