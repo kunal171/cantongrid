@@ -1,0 +1,21 @@
+{
+  "operator": "Operator",
+  "payer": "Payer",
+  "provider": "Provider",
+  "auditor": "Auditor",
+  "asset": "mock-asset-no-real-token",
+  "amount": "25000000000000000000",
+  "paymentId": "example-payment-1",
+  "verifier": "example-verifier-key",
+  "amountOwed": "17500000000000000000",
+  "amountRefunded": "7500000000000000000",
+  "outcome": "delivered",
+  "criteriaHash": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+  "deliveryDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+  "issuedAt": "2026-12-24T10:00:00Z",
+  "attestationVersion": "predge-attest-v2",
+  "kid": "example-kid-1",
+  "canonical": "{\"amount\":\"25000000000000000000\",\"amountOwed\":\"17500000000000000000\",\"amountRefunded\":\"7500000000000000000\",\"criteriaHash\":\"sha256:1111111111111111111111111111111111111111111111111111111111111111\",\"deliveryDigest\":\"sha256:2222222222222222222222222222222222222222222222222222222222222222\",\"issuedAt\":\"2026-12-24T10:00:00Z\",\"outcome\":\"delivered\",\"paymentId\":\"example-payment-1\",\"v\":\"example-only, not a Predge attestation\"}",
+  "signature": "example-signature-not-verifiable",
+  "paymentReference": null
+}

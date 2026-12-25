@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "policy": {
+    "name": "settlement_split",
+    "revision": 1,
+    "fields": {
+      "split": {
+        "op": "add",
+        "left": {
+          "op": "field",
+          "path": [
+            "amountOwed"
+          ],
+          "as": {
+            "type": "numeric",
+            "scale": 0
+          }
+        },
+        "right": {
+          "op": "field",
+          "path": [
+            "amountRefunded"
+          ],
+          "as": {
+            "type": "numeric",
+            "scale": 0
+          }
+        }
+      },
+      "total": {
+        "op": "field",
+        "path": [
+          "amount"
+        ],
+        "as": {
+          "type": "numeric",
+          "scale": 0
+        }
+      }
+    },
+    "checks": [
+      {
+        "name": "owed_plus_refunded_equals_amount",
+        "left": "split",
+        "operator": "eq",
+        "right": "total"
+      }
+    ]
+  }
+}

@@ -1,0 +1,79 @@
+-- A STAND-IN for Predge's planned escrow settlement records, written by CantonGrid.
+--
+-- Predge's escrow is a design (Canton Dev Fund PR #1379), not a deployed module.
+-- These templates are not Predge code and hold no real token. They only carry the
+-- fields agreed with Predge on 2026-12-24 so CantonGrid's typed, party-scoped
+-- reads can be shown against them. Amount conventions follow predgeAI/x402-receipts:
+-- amounts are Text in atomic units.
+module PredgeSettlement where
+
+import qualified DA.Text as T
+
+-- | Atomic-unit amount: a non-empty run of ASCII digits, at most 38 of them.
+-- CantonGrid serves these as exact Numeric(38, 0). A longer value would fail
+-- projection and stop ingestion, so the stand-in rejects it at creation.
+validAtomic : Text -> Bool
+validAtomic amount = amount /= "" && T.length amount <= 38 && T.isDigit amount
+
+-- | The three verdict values in the predge-attest-v2 format.
+validOutcome : Text -> Bool
+validOutcome outcome = outcome `elem` ["delivered", "not_delivered", "inconclusive"]
+
+-- | One record per settlement, including a full or partial refund.
+-- Payer and provider read it. The auditor is named but is not an observer:
+-- per Predge, the verdict on this record is enough for the counterparties,
+-- and the auditor reads only its own AuditorRecord.
+template SettlementRecord
+  with
+    operator : Party           -- stands in for the escrow module that would sign
+    payer : Party
+    provider : Party
+    auditor : Party
+    paymentId : Text           -- Predge's planned payment id; the ledger does not enforce uniqueness
+    verifier : Text            -- the verifier's key id, not a Canton party
+    asset : Text
+    amount : Text              -- atomic units
+    amountOwed : Text          -- atomic units released to the provider
+    amountRefunded : Text      -- atomic units returned to the payer
+    outcome : Text
+    criteriaHash : Text
+    deliveryDigest : Text
+    issuedAt : Time
+    attestationVersion : Text  -- "predge-attest-v2"
+    kid : Text
+    canonical : Text           -- the exact signed text; v2 signs its SHA-256, so it is kept byte for byte
+    signature : Text
+    paymentReference : Optional Text  -- still open on Predge's side
+  where
+    signatory operator
+    observer payer, provider
+    -- The stand-in checks formats only. The split (owed + refunded = amount) is
+    -- checked on the read side by CantonGrid's reconciliation policy, because
+    -- Daml Int cannot hold 38-digit values.
+    ensure paymentId /= "" && verifier /= "" && asset /= ""
+      && validAtomic amount && validAtomic amountOwed && validAtomic amountRefunded
+      && validOutcome outcome && canonical /= "" && signature /= ""
+
+-- | The auditor's copy: verdict and hashes, never delivered data.
+template AuditorRecord
+  with
+    operator : Party
+    auditor : Party
+    paymentId : Text
+    verifier : Text
+    amountOwed : Text
+    amountRefunded : Text
+    outcome : Text
+    criteriaHash : Text
+    deliveryDigest : Text
+    issuedAt : Time
+    attestationVersion : Text
+    kid : Text
+    canonical : Text
+    signature : Text
+  where
+    signatory operator
+    observer auditor
+    ensure paymentId /= "" && verifier /= ""
+      && validAtomic amountOwed && validAtomic amountRefunded
+      && validOutcome outcome && canonical /= "" && signature /= ""

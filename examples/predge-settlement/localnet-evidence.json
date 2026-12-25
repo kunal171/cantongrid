@@ -1,0 +1,58 @@
+{
+  "result": "passed",
+  "environment": "disposable LocalNet (Splice 0.6.11 profile)",
+  "note": "Stand-in Daml contract, not Predge code; no real tokens, no signature verification.",
+  "darSha256": "bd9c938602239895bda2ad491b20e1c5b110f39cfafeb080f8fe15820f486c1e",
+  "packageId": "99d51a7ede2cc04a4e954232d642911c3061652feb5afe89490e948ce9bb4ad0",
+  "pqsImage": "europe-docker.pkg.dev/da-images/public/docker/scribe@sha256:072faffbee3640448b282fc973b04ec99f5ba2bf92d2b43d01a00c89626c3a67",
+  "policyDefinitionFingerprint": "f9aa2f0fffd0699346acfc7869a9309a60da29645c62aafd1bfc616891061ba7",
+  "amountsExact": true,
+  "canonicalByteIdentical": true,
+  "views": {
+    "operator": {
+      "settlements": 1,
+      "auditRecords": 1
+    },
+    "payer": {
+      "settlements": 1,
+      "auditRecords": 0
+    },
+    "provider": {
+      "settlements": 1,
+      "auditRecords": 0
+    },
+    "auditor": {
+      "settlements": 0,
+      "auditRecords": 1
+    },
+    "outsider": {
+      "settlements": 0,
+      "auditRecords": 0
+    }
+  },
+  "canonicalSha256": [
+    "6017b88f641dbc3ebab1c6df6c8ee89e6e795509494676a9eedec788636c674a"
+  ],
+  "reconciliation": {
+    "operator": {
+      "status": 200,
+      "comparison": "satisfied",
+      "coverage": "retained_indexed_prefix",
+      "contracts": "1",
+      "checks": [
+        {
+          "name": "owed_plus_refunded_equals_amount",
+          "satisfied": "1",
+          "unavailable": "0",
+          "violated": "0"
+        }
+      ]
+    },
+    "partialScopeStatus": {
+      "payer": 403,
+      "provider": 403,
+      "auditor": 403,
+      "outsider": 403
+    }
+  }
+}

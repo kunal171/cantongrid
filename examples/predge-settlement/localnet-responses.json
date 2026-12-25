@@ -1,0 +1,238 @@
+{
+  "requests": {
+    "models": "POST /v1/models/<namespace>/<model>/query {\"limit\": 25, \"cursor\": null, \"filters\": {}}",
+    "reconciliation": "POST /v1/reconciliation/settlement_split/query {}"
+  },
+  "responses": {
+    "operator": {
+      "settlements": {
+        "status": 200,
+        "body": {
+          "fingerprint": "5b2156436c407f82c55ea3f084faec9d3969c488bb8855310ce1bbf1da42fb16",
+          "items": [
+            {
+              "contractId": "<SettlementRecord contract id>",
+              "values": {
+                "amount": "25000000000000000000",
+                "amountOwed": "17500000000000000000",
+                "amountRefunded": "7500000000000000000",
+                "asset": "mock-asset-no-real-token",
+                "attestationVersion": "predge-attest-v2",
+                "auditor": "<auditor party>",
+                "canonical": "{\"amount\":\"25000000000000000000\",\"amountOwed\":\"17500000000000000000\",\"amountRefunded\":\"7500000000000000000\",\"criteriaHash\":\"sha256:1111111111111111111111111111111111111111111111111111111111111111\",\"deliveryDigest\":\"sha256:2222222222222222222222222222222222222222222222222222222222222222\",\"issuedAt\":\"2026-12-24T10:00:00Z\",\"outcome\":\"delivered\",\"paymentId\":\"example-payment-1\",\"v\":\"example-only, not a Predge attestation\"}",
+                "criteriaHash": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                "deliveryDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+                "issuedAt": "2026-12-24T10:00:00Z",
+                "kid": "example-kid-1",
+                "outcome": "delivered",
+                "payer": "<payer party>",
+                "paymentId": "example-payment-1",
+                "paymentReference": null,
+                "provider": "<provider party>",
+                "signature": "example-signature-not-verifiable",
+                "verifier": "example-verifier-key"
+              }
+            }
+          ],
+          "nextCursor": null,
+          "visibleTotal": "1"
+        }
+      },
+      "auditRecords": {
+        "status": 200,
+        "body": {
+          "fingerprint": "6ba9cd252b3919e3bd67463492e9bf2e68c6d93f1c235e353958c8e164e1fb06",
+          "items": [
+            {
+              "contractId": "<AuditorRecord contract id>",
+              "values": {
+                "amountOwed": "17500000000000000000",
+                "amountRefunded": "7500000000000000000",
+                "attestationVersion": "predge-attest-v2",
+                "auditor": "<auditor party>",
+                "canonical": "{\"amount\":\"25000000000000000000\",\"amountOwed\":\"17500000000000000000\",\"amountRefunded\":\"7500000000000000000\",\"criteriaHash\":\"sha256:1111111111111111111111111111111111111111111111111111111111111111\",\"deliveryDigest\":\"sha256:2222222222222222222222222222222222222222222222222222222222222222\",\"issuedAt\":\"2026-12-24T10:00:00Z\",\"outcome\":\"delivered\",\"paymentId\":\"example-payment-1\",\"v\":\"example-only, not a Predge attestation\"}",
+                "criteriaHash": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                "deliveryDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+                "issuedAt": "2026-12-24T10:00:00Z",
+                "kid": "example-kid-1",
+                "outcome": "delivered",
+                "paymentId": "example-payment-1",
+                "signature": "example-signature-not-verifiable",
+                "verifier": "example-verifier-key"
+              }
+            }
+          ],
+          "nextCursor": null,
+          "visibleTotal": "1"
+        }
+      },
+      "reconciliation": {
+        "status": 503,
+        "body": null
+      }
+    },
+    "payer": {
+      "settlements": {
+        "status": 200,
+        "body": {
+          "fingerprint": "5b2156436c407f82c55ea3f084faec9d3969c488bb8855310ce1bbf1da42fb16",
+          "items": [
+            {
+              "contractId": "<SettlementRecord contract id>",
+              "values": {
+                "amount": "25000000000000000000",
+                "amountOwed": "17500000000000000000",
+                "amountRefunded": "7500000000000000000",
+                "asset": "mock-asset-no-real-token",
+                "attestationVersion": "predge-attest-v2",
+                "auditor": "<auditor party>",
+                "canonical": "{\"amount\":\"25000000000000000000\",\"amountOwed\":\"17500000000000000000\",\"amountRefunded\":\"7500000000000000000\",\"criteriaHash\":\"sha256:1111111111111111111111111111111111111111111111111111111111111111\",\"deliveryDigest\":\"sha256:2222222222222222222222222222222222222222222222222222222222222222\",\"issuedAt\":\"2026-12-24T10:00:00Z\",\"outcome\":\"delivered\",\"paymentId\":\"example-payment-1\",\"v\":\"example-only, not a Predge attestation\"}",
+                "criteriaHash": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                "deliveryDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+                "issuedAt": "2026-12-24T10:00:00Z",
+                "kid": "example-kid-1",
+                "outcome": "delivered",
+                "payer": "<payer party>",
+                "paymentId": "example-payment-1",
+                "paymentReference": null,
+                "provider": "<provider party>",
+                "signature": "example-signature-not-verifiable",
+                "verifier": "example-verifier-key"
+              }
+            }
+          ],
+          "nextCursor": null,
+          "visibleTotal": "1"
+        }
+      },
+      "auditRecords": {
+        "status": 200,
+        "body": {
+          "fingerprint": "6ba9cd252b3919e3bd67463492e9bf2e68c6d93f1c235e353958c8e164e1fb06",
+          "items": [],
+          "nextCursor": null,
+          "visibleTotal": "0"
+        }
+      },
+      "reconciliation": {
+        "status": 403,
+        "body": null
+      }
+    },
+    "provider": {
+      "settlements": {
+        "status": 200,
+        "body": {
+          "fingerprint": "5b2156436c407f82c55ea3f084faec9d3969c488bb8855310ce1bbf1da42fb16",
+          "items": [
+            {
+              "contractId": "<SettlementRecord contract id>",
+              "values": {
+                "amount": "25000000000000000000",
+                "amountOwed": "17500000000000000000",
+                "amountRefunded": "7500000000000000000",
+                "asset": "mock-asset-no-real-token",
+                "attestationVersion": "predge-attest-v2",
+                "auditor": "<auditor party>",
+                "canonical": "{\"amount\":\"25000000000000000000\",\"amountOwed\":\"17500000000000000000\",\"amountRefunded\":\"7500000000000000000\",\"criteriaHash\":\"sha256:1111111111111111111111111111111111111111111111111111111111111111\",\"deliveryDigest\":\"sha256:2222222222222222222222222222222222222222222222222222222222222222\",\"issuedAt\":\"2026-12-24T10:00:00Z\",\"outcome\":\"delivered\",\"paymentId\":\"example-payment-1\",\"v\":\"example-only, not a Predge attestation\"}",
+                "criteriaHash": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                "deliveryDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+                "issuedAt": "2026-12-24T10:00:00Z",
+                "kid": "example-kid-1",
+                "outcome": "delivered",
+                "payer": "<payer party>",
+                "paymentId": "example-payment-1",
+                "paymentReference": null,
+                "provider": "<provider party>",
+                "signature": "example-signature-not-verifiable",
+                "verifier": "example-verifier-key"
+              }
+            }
+          ],
+          "nextCursor": null,
+          "visibleTotal": "1"
+        }
+      },
+      "auditRecords": {
+        "status": 200,
+        "body": {
+          "fingerprint": "6ba9cd252b3919e3bd67463492e9bf2e68c6d93f1c235e353958c8e164e1fb06",
+          "items": [],
+          "nextCursor": null,
+          "visibleTotal": "0"
+        }
+      },
+      "reconciliation": {
+        "status": 403,
+        "body": null
+      }
+    },
+    "auditor": {
+      "settlements": {
+        "status": 200,
+        "body": {
+          "fingerprint": "5b2156436c407f82c55ea3f084faec9d3969c488bb8855310ce1bbf1da42fb16",
+          "items": [],
+          "nextCursor": null,
+          "visibleTotal": "0"
+        }
+      },
+      "auditRecords": {
+        "status": 200,
+        "body": {
+          "fingerprint": "6ba9cd252b3919e3bd67463492e9bf2e68c6d93f1c235e353958c8e164e1fb06",
+          "items": [
+            {
+              "contractId": "<AuditorRecord contract id>",
+              "values": {
+                "amountOwed": "17500000000000000000",
+                "amountRefunded": "7500000000000000000",
+                "attestationVersion": "predge-attest-v2",
+                "auditor": "<auditor party>",
+                "canonical": "{\"amount\":\"25000000000000000000\",\"amountOwed\":\"17500000000000000000\",\"amountRefunded\":\"7500000000000000000\",\"criteriaHash\":\"sha256:1111111111111111111111111111111111111111111111111111111111111111\",\"deliveryDigest\":\"sha256:2222222222222222222222222222222222222222222222222222222222222222\",\"issuedAt\":\"2026-12-24T10:00:00Z\",\"outcome\":\"delivered\",\"paymentId\":\"example-payment-1\",\"v\":\"example-only, not a Predge attestation\"}",
+                "criteriaHash": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                "deliveryDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+                "issuedAt": "2026-12-24T10:00:00Z",
+                "kid": "example-kid-1",
+                "outcome": "delivered",
+                "paymentId": "example-payment-1",
+                "signature": "example-signature-not-verifiable",
+                "verifier": "example-verifier-key"
+              }
+            }
+          ],
+          "nextCursor": null,
+          "visibleTotal": "1"
+        }
+      },
+      "reconciliation": {
+        "status": 403,
+        "body": null
+      }
+    },
+    "outsider": {
+      "settlements": {
+        "status": 200,
+        "body": {
+          "fingerprint": "5b2156436c407f82c55ea3f084faec9d3969c488bb8855310ce1bbf1da42fb16",
+          "items": [],
+          "nextCursor": null,
+          "visibleTotal": "0"
+        }
+      },
+      "auditRecords": {
+        "status": 200,
+        "body": {
+          "fingerprint": "6ba9cd252b3919e3bd67463492e9bf2e68c6d93f1c235e353958c8e164e1fb06",
+          "items": [],
+          "nextCursor": null,
+          "visibleTotal": "0"
+        }
+      },
+      "reconciliation": {
+        "status": 403,
+        "body": null
+      }
+    }
+  }
+}

@@ -1,0 +1,87 @@
+-- | IDE-ledger checks for the stand-in templates. They prove which party can read
+-- which record on the Daml side; CantonGrid's own party scoping is checked on LocalNet.
+module PredgeSettlementTest where
+
+import Daml.Script
+import DA.Date (Month(Dec), date)
+import DA.Time (time)
+import PredgeSettlement
+
+data Parties = Parties with
+  operator : Party
+  payer : Party
+  provider : Party
+  auditor : Party
+  outsider : Party
+
+allocate : () -> Script Parties
+allocate () = do
+  operator <- allocateParty "operator"
+  payer <- allocateParty "payer"
+  provider <- allocateParty "provider"
+  auditor <- allocateParty "auditor"
+  outsider <- allocateParty "outsider"
+  pure Parties with ..
+
+-- | One partial refund: 25 tokens at 18 decimals, 17.5 owed and 7.5 refunded.
+-- The values exceed Int64 to show that nothing is converted to a machine integer.
+settlement : Parties -> SettlementRecord
+settlement p = SettlementRecord with
+  operator = p.operator; payer = p.payer; provider = p.provider; auditor = p.auditor
+  paymentId = "example-payment-1"; verifier = "example-verifier-key"
+  asset = "mock-asset-no-real-token"
+  amount = "25000000000000000000"
+  amountOwed = "17500000000000000000"
+  amountRefunded = "7500000000000000000"
+  outcome = "delivered"
+  criteriaHash = "sha256:criteria"; deliveryDigest = "sha256:delivery"
+  issuedAt = time (date 2026 Dec 24) 10 0 0
+  attestationVersion = "predge-attest-v2"; kid = "example-kid-1"
+  canonical = "{\"example\":\"not a Predge attestation\"}"
+  signature = "example-signature-not-verifiable"
+  paymentReference = None
+
+auditRecord : Parties -> SettlementRecord -> AuditorRecord
+auditRecord p s = AuditorRecord with
+  operator = p.operator; auditor = p.auditor
+  paymentId = s.paymentId; verifier = s.verifier
+  amountOwed = s.amountOwed; amountRefunded = s.amountRefunded; outcome = s.outcome
+  criteriaHash = s.criteriaHash; deliveryDigest = s.deliveryDigest; issuedAt = s.issuedAt
+  attestationVersion = s.attestationVersion; kid = s.kid
+  canonical = s.canonical; signature = s.signature
+
+-- | Payer and provider see the settlement only; the auditor sees its record only;
+-- the outsider sees nothing.
+testFourPartyVisibility : Script ()
+testFourPartyVisibility = script do
+  p <- allocate ()
+  let s = settlement p
+  submit p.operator do createCmd s
+  submit p.operator do createCmd (auditRecord p s)
+  let count party = do
+        settlements <- query @SettlementRecord party
+        audits <- query @AuditorRecord party
+        pure (length settlements, length audits)
+  payerView <- count p.payer
+  providerView <- count p.provider
+  auditorView <- count p.auditor
+  outsiderView <- count p.outsider
+  assertMsg "payer sees the settlement only" (payerView == (1, 0))
+  assertMsg "provider sees the settlement only" (providerView == (1, 0))
+  assertMsg "auditor sees its record only" (auditorView == (0, 1))
+  assertMsg "outsider sees nothing" (outsiderView == (0, 0))
+
+-- | Amounts that CantonGrid could not serve exactly are rejected at creation.
+testRejectsUnservableAmounts : Script ()
+testRejectsUnservableAmounts = script do
+  p <- allocate ()
+  let s = settlement p
+  submitMustFail p.operator do createCmd s with amount = "12.5"
+  submitMustFail p.operator do createCmd s with amount = "-5"
+  submitMustFail p.operator do createCmd s with amount = ""
+  -- 39 digits: one more than Numeric(38, 0) holds.
+  submitMustFail p.operator do createCmd s with amount = "123456789012345678901234567890123456789"
+  submitMustFail p.operator do createCmd s with outcome = "released"
+  -- 38 digits is accepted.
+  submit p.operator do createCmd s with amount = "12345678901234567890123456789012345678"
+  pure ()

@@ -1,0 +1,13 @@
+sdk-version: 3.7.1
+name: cantongrid-predge-settlement-example-tests
+version: 0.1.0
+source: daml
+dependencies:
+  - daml-prim
+  - daml-stdlib
+  - daml-script
+data-dependencies:
+  - ../.daml/dist/cantongrid-predge-settlement-example-0.1.0.dar
+build-options:
+  - --target=2.1
+  - --ghc-option=-Werror

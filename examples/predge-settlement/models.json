@@ -1,0 +1,314 @@
+{
+  "version": 1,
+  "models": [
+    {
+      "name": "settlements",
+      "revision": 1,
+      "template": {
+        "package_id": "0000000000000000000000000000000000000000000000000000000000000000",
+        "module": "PredgeSettlement",
+        "entity": "SettlementRecord"
+      },
+      "fields": {
+        "paymentId": {
+          "op": "field",
+          "path": [
+            "paymentId"
+          ],
+          "as": {
+            "type": "text"
+          }
+        },
+        "payer": {
+          "op": "field",
+          "path": [
+            "payer"
+          ],
+          "as": {
+            "type": "party"
+          }
+        },
+        "provider": {
+          "op": "field",
+          "path": [
+            "provider"
+          ],
+          "as": {
+            "type": "party"
+          }
+        },
+        "auditor": {
+          "op": "field",
+          "path": [
+            "auditor"
+          ],
+          "as": {
+            "type": "party"
+          }
+        },
+        "verifier": {
+          "op": "field",
+          "path": [
+            "verifier"
+          ],
+          "as": {
+            "type": "text"
+          }
+        },
+        "asset": {
+          "op": "field",
+          "path": [
+            "asset"
+          ],
+          "as": {
+            "type": "text"
+          }
+        },
+        "amount": {
+          "op": "field",
+          "path": [
+            "amount"
+          ],
+          "as": {
+            "type": "numeric",
+            "scale": 0
+          }
+        },
+        "amountOwed": {
+          "op": "field",
+          "path": [
+            "amountOwed"
+          ],
+          "as": {
+            "type": "numeric",
+            "scale": 0
+          }
+        },
+        "amountRefunded": {
+          "op": "field",
+          "path": [
+            "amountRefunded"
+          ],
+          "as": {
+            "type": "numeric",
+            "scale": 0
+          }
+        },
+        "outcome": {
+          "op": "field",
+          "path": [
+            "outcome"
+          ],
+          "as": {
+            "type": "text"
+          }
+        },
+        "criteriaHash": {
+          "op": "field",
+          "path": [
+            "criteriaHash"
+          ],
+          "as": {
+            "type": "text"
+          }
+        },
+        "deliveryDigest": {
+          "op": "field",
+          "path": [
+            "deliveryDigest"
+          ],
+          "as": {
+            "type": "text"
+          }
+        },
+        "issuedAt": {
+          "op": "field",
+          "path": [
+            "issuedAt"
+          ],
+          "as": {
+            "type": "text"
+          }
+        },
+        "attestationVersion": {
+          "op": "field",
+          "path": [
+            "attestationVersion"
+          ],
+          "as": {
+            "type": "text"
+          }
+        },
+        "kid": {
+          "op": "field",
+          "path": [
+            "kid"
+          ],
+          "as": {
+            "type": "text"
+          }
+        },
+        "canonical": {
+          "op": "field",
+          "path": [
+            "canonical"
+          ],
+          "as": {
+            "type": "text"
+          }
+        },
+        "signature": {
+          "op": "field",
+          "path": [
+            "signature"
+          ],
+          "as": {
+            "type": "text"
+          }
+        },
+        "paymentReference": {
+          "op": "field",
+          "path": [
+            "paymentReference"
+          ],
+          "as": {
+            "type": "optional",
+            "item": {
+              "type": "text"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "auditRecords",
+      "revision": 1,
+      "template": {
+        "package_id": "0000000000000000000000000000000000000000000000000000000000000000",
+        "module": "PredgeSettlement",
+        "entity": "AuditorRecord"
+      },
+      "fields": {
+        "paymentId": {
+          "op": "field",
+          "path": [
+            "paymentId"
+          ],
+          "as": {
+            "type": "text"
+          }
+        },
+        "auditor": {
+          "op": "field",
+          "path": [
+            "auditor"
+          ],
+          "as": {
+            "type": "party"
+          }
+        },
+        "verifier": {
+          "op": "field",
+          "path": [
+            "verifier"
+          ],
+          "as": {
+            "type": "text"
+          }
+        },
+        "amountOwed": {
+          "op": "field",
+          "path": [
+            "amountOwed"
+          ],
+          "as": {
+            "type": "numeric",
+            "scale": 0
+          }
+        },
+        "amountRefunded": {
+          "op": "field",
+          "path": [
+            "amountRefunded"
+          ],
+          "as": {
+            "type": "numeric",
+            "scale": 0
+          }
+        },
+        "outcome": {
+          "op": "field",
+          "path": [
+            "outcome"
+          ],
+          "as": {
+            "type": "text"
+          }
+        },
+        "criteriaHash": {
+          "op": "field",
+          "path": [
+            "criteriaHash"
+          ],
+          "as": {
+            "type": "text"
+          }
+        },
+        "deliveryDigest": {
+          "op": "field",
+          "path": [
+            "deliveryDigest"
+          ],
+          "as": {
+            "type": "text"
+          }
+        },
+        "issuedAt": {
+          "op": "field",
+          "path": [
+            "issuedAt"
+          ],
+          "as": {
+            "type": "text"
+          }
+        },
+        "attestationVersion": {
+          "op": "field",
+          "path": [
+            "attestationVersion"
+          ],
+          "as": {
+            "type": "text"
+          }
+        },
+        "kid": {
+          "op": "field",
+          "path": [
+            "kid"
+          ],
+          "as": {
+            "type": "text"
+          }
+        },
+        "canonical": {
+          "op": "field",
+          "path": [
+            "canonical"
+          ],
+          "as": {
+            "type": "text"
+          }
+        },
+        "signature": {
+          "op": "field",
+          "path": [
+            "signature"
+          ],
+          "as": {
+            "type": "text"
+          }
+        }
+      }
+    }
+  ]
+}
