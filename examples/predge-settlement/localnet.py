@@ -288,9 +288,10 @@ def responses():
     namespace = identity(context)['namespace']
     query = {'limit': 25, 'cursor': None, 'filters': {}}
     result = {}
-    with process('serve'):
-        wait(lambda: api('operator', f'/v1/models/{namespace}/settlements/query', query)[0] == 200,
-             'API did not become ready')
+    # Reconciliation answers 503 without a running indexer, so start both, as in run().
+    with process('serve'), process('index'):
+        wait(lambda: api('operator', f'/v1/reconciliation/{POLICY}/query', {})[0] == 200,
+             'API or reconciliation did not become ready')
         for principal in ledger.ROLES:
             calls = {model: api(principal, f'/v1/models/{namespace}/{model}/query', query)
                      for model in ('settlements', 'auditRecords')}
@@ -299,6 +300,9 @@ def responses():
     text = redact(json.dumps({'requests': {
         'models': f'POST /v1/models/<namespace>/<model>/query {json.dumps(query)}',
         'reconciliation': f'POST /v1/reconciliation/{POLICY}/query {{}}'}, 'responses': result}, indent=2), context)
+    statuses = {principal: calls['reconciliation']['status'] for principal, calls in result.items()}
+    if statuses != {role: 200 if role == 'operator' else 403 for role in ledger.ROLES}:
+        raise ValueError('Reconciliation statuses differ from the verified run; responses not saved')
     if any(value in text for value in [*context['parties'].values(), *context['contracts'].values()]):
         raise ValueError('Redaction left a party or contract ID in the responses')
     path = EXAMPLE / 'localnet-responses.json'

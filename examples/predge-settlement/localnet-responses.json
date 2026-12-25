@@ -67,8 +67,37 @@
         }
       },
       "reconciliation": {
-        "status": 503,
-        "body": null
+        "status": 200,
+        "body": {
+          "checks": [
+            {
+              "name": "owed_plus_refunded_equals_amount",
+              "satisfied": "1",
+              "unavailable": "0",
+              "violated": "0"
+            }
+          ],
+          "comparison": "satisfied",
+          "completeWithinConfiguredScope": true,
+          "contracts": "1",
+          "coverage": "retained_indexed_prefix",
+          "definitionFingerprint": "f9aa2f0fffd0699346acfc7869a9309a60da29645c62aafd1bfc616891061ba7",
+          "formatVersion": 2,
+          "inputFingerprint": "ad00d424b71add3b3e423f351271447f16f8a9cfe1ed74ede6891c2fa6c626a9",
+          "model": {
+            "fingerprint": "5b2156436c407f82c55ea3f084faec9d3969c488bb8855310ce1bbf1da42fb16",
+            "name": "settlements",
+            "namespace": "<namespace>",
+            "revision": "1"
+          },
+          "policy": {
+            "fingerprint": "c36803a5b98df33b3eb11f6eefd4b476427a91107d24c51349ebe15d7be46237",
+            "name": "settlement_split",
+            "revision": "1"
+          },
+          "scopeFingerprint": "856935e9c77d7b064aa48fe1ec5f6f547acebb8be1d7f9d2f48ea04941afc933",
+          "status": "evaluated"
+        }
       }
     },
     "payer": {
