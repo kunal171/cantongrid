@@ -46,3 +46,18 @@ evaluator. Its reports are marked `unverified` and `supplied_fixture_only`.
 A ledger-backed run would require the complete authorized set of active
 contracts at one indexed boundary, including party coverage. Comparing a slice
 with its underlying funded allocation is a separate check.
+
+## Verify the compiled contract schema
+
+In a checkout of the pinned DEX revision, build its trading package using DPM
+with SDK 3.5.2. This step needs no participant.
+
+```sh
+cd trading
+dpm build
+cantongrid metadata inspect .daml/dist/canton-dex-trading-v2-1.4.0.dar
+```
+
+The manifest's main package contains `Pool`, `PoolState` and `PoolSlice`.
+The extracted signatures show Numeric(10) for both reserve amounts and for
+the slice amount.
