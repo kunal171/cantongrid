@@ -1,0 +1,92 @@
+{
+  "marketReserves": [
+    {
+      "key": {
+        "operator": "demo_operator",
+        "protocolName": "outcomia_demo",
+        "marketId": "1",
+        "scope": null
+      },
+      "completeSets": "10"
+    },
+    {
+      "key": {
+        "operator": "demo_operator",
+        "protocolName": "other_protocol",
+        "marketId": "1",
+        "scope": null
+      },
+      "completeSets": "4"
+    }
+  ],
+  "positionLots": [
+    {
+      "key": {
+        "operator": "demo_operator",
+        "protocolName": "outcomia_demo",
+        "marketId": "1",
+        "scope": null
+      },
+      "yes": "5",
+      "no": "6"
+    },
+    {
+      "key": {
+        "operator": "demo_operator",
+        "protocolName": "outcomia_demo",
+        "marketId": "1",
+        "scope": null
+      },
+      "yes": "2",
+      "no": "2"
+    },
+    {
+      "key": {
+        "operator": "demo_operator",
+        "protocolName": "other_protocol",
+        "marketId": "1",
+        "scope": null
+      },
+      "yes": "4",
+      "no": "4"
+    }
+  ],
+  "limitOrders": [
+    {
+      "key": {
+        "operator": "demo_operator",
+        "protocolName": "outcomia_demo",
+        "marketId": "1",
+        "scope": null
+      },
+      "side": "Sell",
+      "outcome": "Yes",
+      "quantity": "3",
+      "originalQuantity": "8"
+    },
+    {
+      "key": {
+        "operator": "demo_operator",
+        "protocolName": "outcomia_demo",
+        "marketId": "1",
+        "scope": null
+      },
+      "side": "Sell",
+      "outcome": "No",
+      "quantity": "2",
+      "originalQuantity": "2"
+    },
+    {
+      "key": {
+        "operator": "demo_operator",
+        "protocolName": "outcomia_demo",
+        "marketId": "1",
+        "scope": null
+      },
+      "side": "Buy",
+      "outcome": "Yes",
+      "quantity": "50",
+      "originalQuantity": "50"
+    }
+  ]
+}
