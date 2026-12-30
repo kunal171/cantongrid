@@ -1,0 +1,54 @@
+name: Java and Python SDK checks
+
+on:
+  push:
+    paths:
+      - sdk/java/**
+      - sdk/python/**
+      - .github/workflows/jvm-python-sdk.yml
+      - LICENSE
+      - NOTICE
+  pull_request:
+    paths:
+      - sdk/java/**
+      - sdk/python/**
+      - .github/workflows/jvm-python-sdk.yml
+      - LICENSE
+      - NOTICE
+
+permissions:
+  contents: read
+
+jobs:
+  java:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: cmp LICENSE sdk/java/LICENSE && cmp NOTICE sdk/java/NOTICE
+      - run: mvn --batch-mode --file sdk/java/pom.xml verify
+
+  python:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        python: ['3.10', '3.14']
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: cmp LICENSE sdk/python/LICENSE && cmp NOTICE sdk/python/NOTICE
+      - run: python -m pip install build
+      - run: python -m build sdk/python
+      - run: python -m pip install sdk/python/dist/*.whl
+      - run: python -m unittest discover -s sdk/python/tests -v
