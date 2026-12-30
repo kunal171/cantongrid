@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cantongrid"
+version = "0.1.0"
+description = "Python client for authorized CantonGrid contract, model, and reconciliation queries"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/kunal171/cantongrid"
+Documentation = "https://github.com/kunal171/cantongrid/tree/main/sdk/python"
+
+[tool.setuptools.package-data]
+cantongrid = ["py.typed"]

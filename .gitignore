@@ -8,3 +8,8 @@ cantongrid.local.yaml
 *.log
 __pycache__/
 .daml/
+/sdk/python/build/
+/sdk/python/dist/
+/sdk/python/*.egg-info/
+/sdk/python/src/*.egg-info/
+/sdk/java/target/
