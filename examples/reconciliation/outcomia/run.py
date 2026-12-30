@@ -1,5 +1,6 @@
 """Project synthetic Outcomia rows and exercise the real CantonGrid evaluator."""
 import argparse
+from hashlib import sha256
 import json
 from pathlib import Path
 import subprocess
@@ -37,9 +38,10 @@ def order_escrow(row):
     }
 
 
-def fixture(case):
+def fixture(case, snapshot=None):
     """Change only the first reserve. The second protocol is an unchanged control."""
-    snapshot = json.loads((HERE / "snapshot.json").read_text(encoding="utf-8"))
+    if snapshot is None:
+        snapshot = json.loads((HERE / "snapshot.json").read_text(encoding="utf-8"))
     reserve = snapshot["marketReserves"][0]
     if case == "shortfall":
         reserve["completeSets"] = "9"
@@ -65,9 +67,9 @@ def fixture(case):
     }
 
 
-def evaluate(cli, case, path):
+def evaluate(cli, case, path, inputs):
     """Check the CLI summary and its evidence classification before showing it."""
-    path.write_text(json.dumps(fixture(case)), encoding="utf-8")
+    path.write_text(json.dumps(inputs), encoding="utf-8")
     result = subprocess.run(
         [cli, "reconcile", "evaluate", str(HERE / "policy.json"), str(path)],
         check=True, capture_output=True, text=True, encoding="utf-8",
@@ -97,21 +99,71 @@ def evaluate(cli, case, path):
     return diagnostic
 
 
+
+def fingerprint(value):
+    """Hash one JSON value in the walkthrough's sorted compact encoding."""
+    encoded = json.dumps(value, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return sha256(encoded).hexdigest()
+
+
+def evidence_run(case, sequence, inputs, declaration, diagnostic):
+    """Summarize the outcome against the declared fixture inventory."""
+    report = diagnostic["report"]
+    counts = declaration["contractCounts"]
+    observed = {alias: len(rows) for alias, rows in inputs["inputs"].items()}
+    parties = sorted({row["operator"] for rows in inputs["inputs"].values() for row in rows})
+    checked = {alias: int(report["contracts"].get(alias, "0")) for alias in counts}
+    run = {
+        "sequence": sequence,
+        "snapshot": {
+            "id": f"outcomia-example/{sequence}/{case}",
+            "time": f"2026-01-01T00:00:{sequence:02d}Z",
+            "basis": "synthetic_fixture",
+        },
+        "policy": {**report["policy"], "path": "examples/reconciliation/outcomia/policy.json"},
+        "result": report["comparison"],
+        "coverage": {
+            "contractsChecked": sum(checked.values()),
+            "contractsDeclared": sum(counts.values()),
+            "checkedByInput": checked,
+            "declaredInventory": declaration,
+            "fixtureMatchesDeclaration": observed == counts and parties == declaration["parties"],
+            "partyPermissions": diagnostic["sourceAccess"],
+        },
+        "fixtureFingerprint": fingerprint(inputs),
+        "reportFingerprint": fingerprint(report),
+    }
+    return {**run, "runFingerprint": fingerprint(run)}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cli", default="cantongrid", help="path to the CantonGrid CLI")
     parser.add_argument("--emit-fixture", choices=CASES, help="print one evaluator input without running it")
+    parser.add_argument("--evidence", action="store_true", help="export the complete synthetic run history")
     args = parser.parse_args()
+    if args.evidence and args.emit_fixture:
+        parser.error("--evidence and --emit-fixture are mutually exclusive")
 
     try:
         if args.emit_fixture:
             output = fixture(args.emit_fixture)
         else:
             with TemporaryDirectory(prefix="cantongrid-outcomia-") as directory:
-                output = {
-                    case: evaluate(args.cli, case, Path(directory) / f"{case}.json")
-                    for case in CASES
-                }
+                output = {}
+                history = []
+                for sequence, case in enumerate(CASES, start=1):
+                    snapshot = json.loads((HERE / "snapshot.json").read_text(encoding="utf-8"))
+                    inputs = fixture(case, snapshot)
+                    diagnostic = evaluate(args.cli, case, Path(directory) / f"{case}.json", inputs)
+                    if args.evidence:
+                        history.append(evidence_run(
+                            case, sequence, inputs, snapshot["declaredInventory"], diagnostic,
+                        ))
+                    else:
+                        output[case] = diagnostic
+                if args.evidence:
+                    output = {"formatVersion": 1, "evidenceClass": "synthetic_fixture", "runs": history}
         print(json.dumps(output, indent=2))
     except subprocess.CalledProcessError as error:
         print(error.stderr.strip() or "CantonGrid evaluation failed", file=sys.stderr)

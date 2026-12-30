@@ -1,4 +1,10 @@
 {
+  "declaredInventory": {
+    "declaredBy": "Outcomia example author",
+    "basis": "synthetic_fixture",
+    "contractCounts": { "reserves": 2, "lots": 3, "orders": 3 },
+    "parties": ["demo_operator"]
+  },
   "marketReserves": [
     {
       "key": {

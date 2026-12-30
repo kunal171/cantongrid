@@ -62,6 +62,41 @@ order contribution is zero. The projection requires `key.scope` to be
 `null` for protocol-root markets. Factory markets need the factory identity
 in the grouping key.
 
+## Share the complete synthetic run history
+
+Use `--evidence` to export all three runs in order as one JSON document. The
+runner uses the same schema for `satisfied`, `violated` and `unavailable`.
+
+```bash
+python3 examples/reconciliation/outcomia/run.py --evidence > outcomia-evidence.json
+```
+
+| Run | Outcome | Checked / declared |
+| --- | --- | --- |
+| 1 | Satisfied | 8 / 8 |
+| 2 | Violated | 8 / 8 |
+| 3 | Unavailable | 0 / 8 |
+
+The denominator comes from the example author's inventory declaration in
+[snapshot.json](snapshot.json). It covers two reserve contracts, three position
+lots and three orders under the synthetic operator. The export records whether
+the fixture matches that declaration and whether party permissions were
+checked. In run 3 the inventory is present, but the missing amount stops
+evaluation before any contracts are counted as checked.
+
+Each entry has a synthetic snapshot ID and time, the policy path and revision,
+and SHA-256 fingerprints of the projected fixture, evaluator report and run
+summary. The format hashes JSON using sorted keys, compact separators and ASCII
+escaping, with UTF-8 encoding. The run fingerprint covers the entry before
+`runFingerprint` is added. These fields let a reviewer match a summary to the
+supplied files and rerun the example.
+
+The snapshot IDs and times are fixed scenario labels. The app team would need
+to supply and vouch for the denominator of an actual snapshot, with authorized
+source evidence for the party scope. The export demonstrates review of an
+ordered series of outcomes. A live history would also need a retained run log
+that lets an assessor check which runs were omitted.
+
 ## Check the evidence boundary
 
 All three reports have `status: unverified`,
