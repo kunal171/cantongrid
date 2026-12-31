@@ -104,3 +104,66 @@ completeness. [Canton privacy model](https://docs.canton.network/overview/refere
 The first two ideas can build on the existing policy engine, source admission
 checks and staged model upgrades. The existing cache and remote-validation
 tracks have their own acceptance gates.
+
+## Deeper experiment: show when an invariant failed and recovered
+
+A passing closing snapshot answers whether a condition holds at that instant.
+An operator investigating settlement needs to know whether it held over the
+retained interval, and which committed update first made it fail. The strongest
+product direction is **financial reconciliation over a covered transaction
+window**. Combine the inventory gate above with verified historical coverage
+and the exact policy evaluator.
+
+[Continuous full-population auditing](https://research.cbs.dk/files/60163817/pall_rikhardsson_et_al_exploring_continuous_publishersversion.pdf),
+[Forta detection bots](https://docs.forta.network/en/latest/how-forta-works/)
+and [Tenderly alerts](https://docs.tenderly.co/monitoring/alerts/introduction)
+establish prior art for evaluating changes and flagging exceptions.
+[Digital Asset's historical data guide](https://docs.digitalasset.com/third-party-data-access)
+also describes reconstructing balances from retained activity. The opportunity
+is a replay report that states which authorized business population and
+committed interval it can account for, then shows observed violation and repair
+boundaries under pinned Daml model and policy revisions.
+
+Three experiments support that direction:
+
+| Experiment | Result |
+| --- | --- |
+| Six original coverage fixtures and the candidate-model filter probe | An omitted or substituted market can leave a passing report. Schema preflight can pass while the candidate changes which reserves are included. |
+| Nine timeline controls and all 64 three-update traces from four exact states | 24 traces contain a breach despite passing at both ends. Evaluating an atomic two-leg change after commit avoids a false breach. Missing history or an access gap yields `unavailable`. |
+| Changed-group evaluation across 64 markets and 72 updates | Full and partial evaluations match exactly for one group-local policy. They submit 18,420 and 372 rows respectively after a 256-row baseline. Invalidating only the destination after a key move hides one of two violations. |
+
+The experiment in `examples/reconciliation/timeline`
+also ran against the actual historical REST endpoint on owned PostgreSQL 17.12.
+Seven historical reads found the repaired breach and the valid atomic update
+after a server restart. The API rejected offsets beyond the indexed head and
+rejected historical reads after revocation. Seven existing temporal and
+retention controls passed alongside it. All application inputs and source
+rights were synthetic.
+
+### First implementable slice
+
+- Start with one source, an opening snapshot, an independently selected market
+  registry, stable source and caller grants, and one grouped supply policy.
+  Pin every model revision and the policy revision for the whole window.
+- Reuse the canonical journal to prove the retained interval once. Group
+  archived and created rows by committed update before evaluation. Participant
+  offsets are sparse and local. A numeric gap says nothing about coverage.
+  Access changes, pruned history, a selection change or a budget overrun
+  make the complete-window result unavailable. Split windows at a verified
+  new baseline before reporting a subsequent span.
+- Start with full evaluation as the reference. Then recheck just the touched
+  groups for group-local policies. Include old and new keys for every move.
+  A change to scope, policy, model, partition membership or provenance
+  invalidates the affected comparison baseline. Require parity for outcomes
+  and check tallies before using the fast path. Benchmark journal and SQL
+  work as well as evaluator input size.
+- Give authorized operators an opening/closing result and a first observed
+  failure and recovery reference. Add one shareable summary that covers the
+  period, the checks, and the limits. A passing endpoint cannot turn a gap
+  or repaired violation into a passing window. A binary search over
+  pass/fail snapshots cannot locate the first breach when results can recover.
+
+This builds on S4 indexed grouped reads and the historical-boundary work.
+The owned PostgreSQL control deliberately calls the offline evaluator after
+reading canonical state. A live endpoint needs its own admission, full-scope
+checks, coherent same-boundary reads and final authorization check.

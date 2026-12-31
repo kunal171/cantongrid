@@ -127,6 +127,9 @@ It is pull-based long-polling of canonical lifecycle events only.
 
 ## v0.9 — Audit evidence and financial policy library
 
+See the [coverage-aware reconciliation experiments](design/coverage-aware-reconciliation.md)
+for expected inventories, recovered violations and changed-group evaluation.
+
 **Builds on:** v0.5 reconciliation reports, fingerprints and manifest pins, plus
 v0.6 historical boundaries.
 
