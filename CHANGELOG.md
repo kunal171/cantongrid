@@ -2,12 +2,16 @@
 
 ## Unreleased
 
+## 0.5.0-alpha.5 — 2026-12-31
+
 - Add a dependency-free TypeScript SDK for the published REST and GraphQL
   endpoints, with generated model type support and a Next.js server example.
 - Update the locked `ecdsa` dependency to 0.17.1 after the 0.17.0 yank.
-
 - Add offline multi-model preflight for grouped policies. Validate exact projected
   field types, reject overlapping templates, and fingerprint every selected model.
+- Expand workspace coverage and document the configurable cache pipeline.
+- Destination migrations remain 001–012. Grouped v2 evaluation and preflight
+  run offline. The reconciliation API still serves v1 policies.
 
 ## 0.5.0-alpha.4 — 2026-12-09
 

@@ -1,6 +1,6 @@
 # v0.5 plan: cross-contract financial reconciliation
 
-**Status:** S1–S3 complete. S2 shipped in `0.5.0-alpha.4`. S3 adds offline multi-model preflight. S4 indexed multi-input reads are next.
+**Status:** S1–S3 complete. S2 shipped in `0.5.0-alpha.4`. S3 shipped offline multi-model preflight in `0.5.0-alpha.5`. S4 indexed multi-input reads are next.
 **Baseline:** `main` at `b9be309` (PR #43, report format v2 fingerprints), crates at `0.5.0-alpha.2`, migrations 001–012.
 **Input:** the CantonGrid roadmap brief of 26 November 2026. Where the brief and the
 repository disagree, this plan follows the repository and says so.
