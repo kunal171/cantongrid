@@ -1,13 +1,13 @@
 # cantongrid-storage
 
-This README describes the 0.5.0-alpha.4 prerelease.
+This README describes the 0.5.0-alpha.5 prerelease.
 Owned PostgreSQL lifecycle persistence, checkpoints and typed model projections for CantonGrid.
 
 ## Usage
 
 ```toml
 [dependencies]
-cantongrid-storage = "=0.5.0-alpha.4"
+cantongrid-storage = "=0.5.0-alpha.5"
 ```
 
 `initialize_env` applies destination migrations explicitly. `Store` manages

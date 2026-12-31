@@ -1,13 +1,13 @@
 # cantongrid-models
 
-This README describes the 0.5.0-alpha.4 prerelease.
+This README describes the 0.5.0-alpha.5 prerelease.
 Declarative Daml contract projections, exact calculations, SQL and client type generation.
 
 ## Usage
 
 ```toml
 [dependencies]
-cantongrid-models = "=0.5.0-alpha.4"
+cantongrid-models = "=0.5.0-alpha.5"
 ```
 
 The library exposes `Catalog`, `Model`, exact typed expressions, SQL plans and

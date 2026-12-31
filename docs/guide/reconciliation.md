@@ -10,7 +10,7 @@ and supports grouped reconciliation over offline fixtures.
   synthetic inputs. Indexed queries still use per-contract version 1 policies.
 
 ```bash
-cargo install cantongrid-cli --version 0.5.0-alpha.4 --locked
+cargo install cantongrid-cli --version 0.5.0-alpha.5 --locked
 cantongrid reconcile validate  examples/reconciliation/backing-policy.json
 cantongrid reconcile evaluate  examples/reconciliation/backing-policy.json examples/reconciliation/backing-fixture.json
 cantongrid reconcile preflight examples/reconciliation/backing-policy.json \
@@ -44,7 +44,7 @@ of the comparison result.
 
 ## Multi-model preflight
 
-Requires a source build newer than `0.5.0-alpha.4`. Supply a model catalog and an
+Available in `0.5.0-alpha.5`. Supply a model catalog and an
 alias-to-model JSON object with one selection per policy input. The
 [grouped example bindings](https://github.com/kunal171/cantongrid/blob/main/examples/reconciliation/grouped-supply-bindings.json)
 select a reserve, a position lot and a sell order model.
