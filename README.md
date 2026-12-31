@@ -48,6 +48,18 @@ cantongrid fixture run ./my-demo/cantongrid.json --party A
 Evidence for each feature is in [verification](docs/verification.md), and upgrade
 steps are in [releases](docs/releases.md#upgrading).
 
+## Roadmap
+
+**Reconciliation timeline.** Replay exact financial checks across a retained,
+authorized transaction window. The goal is to show when a check first failed,
+when it recovered, and whether the expected markets or pools were covered.
+Fixture and owned PostgreSQL experiments reproduced failures that a closing
+snapshot misses. The first planned integration uses one Outcomia policy and
+one participant.
+
+[Roadmap](docs/roadmap.md#reconciliation-timeline) ·
+[Reproduce the experiments](examples/reconciliation/timeline/README.md)
+
 ## Notes
 
 - **Language:** the runtime is Rust. The Python scripts are local development

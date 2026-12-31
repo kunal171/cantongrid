@@ -38,6 +38,8 @@ Outcomia is the first application example; the engine is generic.
 - **Usage:** [commands and fixtures](cli.md).
 - **Evidence and history:** [verification](verification.md) and
   [releases](releases.md).
+- **Roadmap:** [reconciliation timeline](roadmap.md#reconciliation-timeline)
+  for identifying when financial checks fail and recover.
 - **Design contracts:** [exercises](design/exercises.md),
   [composition](design/composition.md), [delivery](design/delivery.md) and
   [reconciliation](design/reconciliation.md).

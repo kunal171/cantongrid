@@ -28,6 +28,8 @@ mod model_cleanup;
 mod projection_inspector;
 #[path = "runtime/reconciliation.rs"]
 mod reconciliation;
+#[path = "runtime/reconciliation_timeline.rs"]
+mod reconciliation_timeline;
 #[path = "runtime/relationships.rs"]
 mod relationships;
 #[path = "runtime/temporal.rs"]

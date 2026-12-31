@@ -32,3 +32,4 @@
 * [History, delivery, hardening](design/delivery.md)
 * [Reconciliation](design/reconciliation.md)
 * [Cross-contract reconciliation](design/cross-contract-reconciliation.md)
+* [Coverage-aware reconciliation](design/coverage-aware-reconciliation.md)
