@@ -130,6 +130,26 @@ It is pull-based long-polling of canonical lifecycle events only.
 **Builds on:** v0.5 reconciliation reports, fingerprints and manifest pins, plus
 v0.6 historical boundaries.
 
+### Reconciliation timeline
+
+Evaluate a pinned financial policy at each relevant committed update in an
+authorized, retained window. Report the first observed failure, recovery and
+coverage for the expected business inventory. The first integration targets
+one Outcomia supply policy, one market registry and one participant. It
+depends on indexed grouped evaluation (S4) and verified historical boundaries.
+
+1. Check the expected inventory and the retained interval. Return
+   `unavailable` for gaps, stale evidence or invalid grants.
+2. Replay complete transactions with the same model and policy revisions.
+   Test a repaired breach, an atomic update, and access loss.
+3. Compare affected-group evaluation with full replay, including changes to
+   both sides of a group move. Benchmark journal reads and end-to-end latency.
+
+Fixtures and owned PostgreSQL tests demonstrate the approach. The gate for
+shipping is a LocalNet run with authorized application contracts and
+reproducible evidence for a complete window. See the
+[experiments and design](design/coverage-aware-reconciliation.md).
+
 | Item | Remaining work | Notes |
 | --- | --- | --- |
 | Versioned evidence report | A canonical serialization and digest binding policy, model, source identity, boundary handle, coverage and results. Stored in owned storage (**new migration**) with retention and access rules. | A digest proves the report wasn't altered, not that the ledger data is true or that anyone is solvent or compliant. |

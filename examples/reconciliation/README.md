@@ -3,7 +3,7 @@
 Start with the [Outcomia walkthrough](outcomia/README.md) for a runnable
 example using synthetic binary market data and three expected outcomes.
 
-Use the 0.5.0-alpha.4 checkout or CLI prerelease for the grouped example.
+Use the 0.5.0-alpha.5 checkout or CLI prerelease for the grouped example.
 
 ```bash
 cargo build -p cantongrid-cli --locked

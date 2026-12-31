@@ -11,7 +11,7 @@ Outcomia is the first application example; the engine is generic.
 
 **Versions.**
 - **Latest stable:** **0.4.0**.
-- **Latest prerelease:** **0.5.0-alpha.4**, which adds offline grouped reconciliation.
+- **Latest prerelease:** **0.5.0-alpha.5**, which adds offline grouped reconciliation preflight.
 
 **Supported profile.**
 - **Software:** authorized node-local Canton 3.5.7, Scribe 3.5.4 (schema041) and
@@ -38,6 +38,8 @@ Outcomia is the first application example; the engine is generic.
 - **Usage:** [commands and fixtures](cli.md).
 - **Evidence and history:** [verification](verification.md) and
   [releases](releases.md).
+- **Roadmap:** [reconciliation timeline](roadmap.md#reconciliation-timeline)
+  for identifying when financial checks fail and recover.
 - **Design contracts:** [exercises](design/exercises.md),
   [composition](design/composition.md), [delivery](design/delivery.md) and
   [reconciliation](design/reconciliation.md).
@@ -49,7 +51,7 @@ Outcomia is the first application example; the engine is generic.
 
 ## Publishing
 
-- **Site:** these files are the [public guide](https://shady-3.gitbook.io/cantongrid/).
+- **Site:** these files are the [GitBook](https://shady-3.gitbook.io/cantongrid/) and [GitHub Pages](https://kunal171.github.io/cantongrid/).
 - **Sync:** GitBook Git Sync publishes `docs/` from `main`, using `SUMMARY.md` for
   navigation.
 - **Changes:** go through pull requests.

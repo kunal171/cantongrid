@@ -8,13 +8,13 @@ party grants.
 
 Outcomia is the first application example; the engine is generic.
 
-[Guide](docs/README.md) · [Quickstart](docs/guide/quickstart.md) ·
+[Guide](https://kunal171.github.io/cantongrid/) · [GitBook](https://shady-3.gitbook.io/cantongrid/) · [Quickstart](docs/guide/quickstart.md) ·
 [PoC](docs/guide/localnet.md#the-poc) · [TypeScript SDK](docs/guide/typescript-sdk.md) ·
 [Architecture](docs/architecture.md) ·
 [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 [Latest stable: 0.4.0](https://github.com/kunal171/cantongrid/releases/tag/v0.4.0)
-· Prerelease: 0.5.0-alpha.4 (offline grouped reconciliation)
+· [Prerelease: 0.5.0-alpha.5](https://github.com/kunal171/cantongrid/releases/tag/v0.5.0-alpha.5) (offline grouped reconciliation preflight)
 
 ```bash
 cargo install cantongrid-cli --version 0.4.0 --locked
@@ -47,6 +47,18 @@ cantongrid fixture run ./my-demo/cantongrid.json --party A
 
 Evidence for each feature is in [verification](docs/verification.md), and upgrade
 steps are in [releases](docs/releases.md#upgrading).
+
+## Roadmap
+
+**Reconciliation timeline.** Replay exact financial checks across a retained,
+authorized transaction window. The goal is to show when a check first failed,
+when it recovered, and whether the expected markets or pools were covered.
+Fixture and owned PostgreSQL experiments reproduced failures that a closing
+snapshot misses. The first planned integration uses one Outcomia policy and
+one participant.
+
+[Roadmap](docs/roadmap.md#reconciliation-timeline) ·
+[Reproduce the experiments](examples/reconciliation/timeline/README.md)
 
 ## Notes
 

@@ -11,7 +11,7 @@ From the CantonGrid checkout root, install the published CLI if needed and run
 the three controls.
 
 ```bash
-cargo install cantongrid-cli --version 0.5.0-alpha.4 --locked
+cargo install cantongrid-cli --version 0.5.0-alpha.5 --locked
 python3 examples/reconciliation/outcomia/run.py
 ```
 
