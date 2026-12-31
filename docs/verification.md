@@ -23,7 +23,7 @@ and the real PoC DAR check also passed in separate runs.
 
 Remaining gaps include the full runtime package handoff, real PQS exercise
 and lineage reads, retained LocalNet checks, and the performance benchmark.
-See [developer coverage commands](../CONTRIBUTING.md#rust-coverage).
+See [developer coverage commands](https://github.com/kunal171/cantongrid/blob/main/CONTRIBUTING.md#rust-coverage).
 
 ### PQS fixture follow-up
 
@@ -100,13 +100,13 @@ separate caller tokens.
 - **Packaging:** packaging dry runs for all ten crates.
 
 **Evidence files:**
-- **PoC:** [`examples/poc/evidence.json`](../examples/poc/evidence.json) and
+- **PoC:** [`examples/poc/evidence.json`](https://github.com/kunal171/cantongrid/blob/main/examples/poc/evidence.json) and
   `rebuild-evidence.json`.
 - **Outcomia:**
-  [`examples/fixtures/outcomia/model-query-evidence.json`](../examples/fixtures/outcomia/model-query-evidence.json).
-- **Exercises:** [`examples/exercises/`](../examples/exercises/README.md).
-- **Reconciliation:** [`examples/reconciliation/localnet-evidence.json`](../examples/reconciliation/localnet-evidence.json).
-- **Benchmark:** [`examples/operations/benchmark.json`](../examples/operations/benchmark.json).
+  [`examples/fixtures/outcomia/model-query-evidence.json`](https://github.com/kunal171/cantongrid/blob/main/examples/fixtures/outcomia/model-query-evidence.json).
+- **Exercises:** [`examples/exercises/`](https://github.com/kunal171/cantongrid/blob/main/examples/exercises/README.md).
+- **Reconciliation:** [`examples/reconciliation/localnet-evidence.json`](https://github.com/kunal171/cantongrid/blob/main/examples/reconciliation/localnet-evidence.json).
+- **Benchmark:** [`examples/operations/benchmark.json`](https://github.com/kunal171/cantongrid/blob/main/examples/operations/benchmark.json).
 
 None of them contain party IDs, contract IDs or credentials.
 

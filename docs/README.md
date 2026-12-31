@@ -49,7 +49,7 @@ Outcomia is the first application example; the engine is generic.
 
 ## Publishing
 
-- **Site:** these files are the [public guide](https://shady-3.gitbook.io/cantongrid/).
+- **Site:** these files are the [GitBook](https://shady-3.gitbook.io/cantongrid/) and [GitHub Pages](https://kunal171.github.io/cantongrid/).
 - **Sync:** GitBook Git Sync publishes `docs/` from `main`, using `SUMMARY.md` for
   navigation.
 - **Changes:** go through pull requests.

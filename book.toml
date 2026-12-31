@@ -1,0 +1,13 @@
+[book]
+title = "CantonGrid"
+description = "CantonGrid developer documentation"
+language = "en"
+src = "docs"
+
+[build]
+build-dir = ".local/book"
+create-missing = false
+
+[output.html]
+git-repository-url = "https://github.com/kunal171/cantongrid"
+site-url = "/cantongrid/"
