@@ -10,7 +10,7 @@ adds exact reconciliation checks.
 Outcomia is the first application example; the engine is generic.
 
 **Versions.**
-- **Latest stable:** **0.4.0**.
+- **Latest stable:** **0.4.1**.
 - **Latest prerelease:** **0.5.0-alpha.5**, which adds offline grouped reconciliation preflight.
 
 **Supported profile.**

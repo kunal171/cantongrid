@@ -6,7 +6,7 @@ Docker Compose. Run every command from the repository root.
 ## Install
 
 ```bash
-cargo install cantongrid-cli --version 0.4.0 --locked
+cargo install cantongrid-cli --version 0.4.1 --locked
 cantongrid --version
 ```
 

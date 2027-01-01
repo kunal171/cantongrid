@@ -1,6 +1,6 @@
 # Releases
 
-Latest stable: **0.4.0**. Latest prerelease: **0.5.0-alpha.5**.
+Latest stable: **0.4.1**. Latest prerelease: **0.5.0-alpha.5**.
 [CHANGELOG.md](https://github.com/kunal171/cantongrid/blob/main/CHANGELOG.md) is
 the full change history.
 
@@ -11,6 +11,7 @@ the full change history.
 | [0.5.0-alpha.3](https://github.com/kunal171/cantongrid/releases/tag/v0.5.0-alpha.3) | Scope and input fingerprints in reconciliation reports and permission-change regression tests | 001–012 |
 | [0.5.0-alpha.2](https://github.com/kunal171/cantongrid/releases/tag/v0.5.0-alpha.2) | Authenticated configured reconciliation REST/GraphQL and retained LocalNet verification | 001–012 |
 | [0.5.0-alpha.1](https://github.com/kunal171/cantongrid/releases/tag/v0.5.0-alpha.1) | Offline policies, model preflight and bounded storage-only indexed reconciliation | 001–012 |
+| [0.4.1](https://github.com/kunal171/cantongrid/releases/tag/v0.4.1) | Dependency maintenance for the stable node-local profile | 001–012 |
 | [0.4.0](https://github.com/kunal171/cantongrid/releases/tag/v0.4.0) | Verified node-local profile, scoped APIs/composition and durable canonical bootstrap | 001–012 |
 | [0.4.0-alpha.7](https://github.com/kunal171/cantongrid/releases/tag/v0.4.0-alpha.7) | Atomic canonical bootstrap and opaque pinned snapshot paging | 001–012 |
 | [0.4.0-alpha.6](https://github.com/kunal171/cantongrid/releases/tag/v0.4.0-alpha.6) | Canonical as-of reads, durable lifecycle feed and local hardening | 001–011 |
@@ -28,7 +29,7 @@ the full change history.
 | [0.1.0-alpha.1](https://github.com/kunal171/cantongrid/releases/tag/v0.1.0-alpha.1) | Fixtures, owned storage and source checks | 001 |
 
 ```bash
-cargo install cantongrid-cli --version 0.4.0 --locked          # stable
+cargo install cantongrid-cli --version 0.4.1 --locked          # stable
 cargo install cantongrid-cli --version 0.5.0-alpha.5 --locked  # grouped reconciliation prerelease
 ```
 
@@ -73,6 +74,9 @@ Evidence for each feature is in [verification](verification.md).
   This release requires no migration or reindex.
 - **0.5.0-alpha.5:** adds offline grouped multi-model preflight. No migration or
   reindex is needed from alpha.4. The reconciliation API continues to serve v1 policies.
+
+- **0.4.1:** updates locked dependencies on the stable line. Upgrading from
+  0.4.0 needs no destination migration or reindex.
 
 ## Cutting a release
 
