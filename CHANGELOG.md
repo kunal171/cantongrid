@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.1 — 2027-01-01
+
+- Refresh locked dependencies with updates already tested on the 0.5 line.
+- Replace yanked Serde and ecdsa versions, and update serde_json to 1.0.157.
+- The supported node-local profile and destination migrations 001–012 carry
+  over from 0.4.0. No reindex is required.
+
 ## 0.4.0 — 2026-11-23
 
 - Promote the verified node-local contracts profile from alpha.7 with unchanged

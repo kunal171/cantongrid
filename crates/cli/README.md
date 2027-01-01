@@ -1,6 +1,6 @@
 # cantongrid-cli
 
-This README describes CantonGrid 0.4.0.
+This README describes CantonGrid 0.4.1.
 CantonGrid CLI for authorized Daml contract indexing, model generation and query services.
 
 The executable is named `cantongrid`. Run `cantongrid --help` for commands.
@@ -12,7 +12,7 @@ Install the matching release below, or build its source tag with
 `cargo build -p cantongrid-cli --locked`.
 
 ```bash
-cargo install cantongrid-cli --version 0.4.0 --locked
+cargo install cantongrid-cli --version 0.4.1 --locked
 cantongrid --help
 cantongrid init ./my-demo
 cantongrid validate ./my-demo/cantongrid.json

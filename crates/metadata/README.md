@@ -1,12 +1,12 @@
 # cantongrid-metadata
 
-This README describes CantonGrid 0.4.0.
+This README describes CantonGrid 0.4.1.
 Offline, bounded DAR/DALF signature extraction for CantonGrid. Metadata does not
 authorize access, prove deployment, validate contract execution or apply migrations.
 
 ```toml
 [dependencies]
-cantongrid-metadata = "=0.4.0"
+cantongrid-metadata = "=0.4.1"
 ```
 
 ```rust,no_run
