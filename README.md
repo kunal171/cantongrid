@@ -11,7 +11,7 @@ Outcomia is the first application example; the engine is reusable.
 
 ## Current status
 
-**0.4.1** promotes the tested alpha.7 implementation for the authorized node-local
+**0.4.1** updates locked dependencies for the existing authorized node-local
 Canton 3.5.7 / Scribe 3.5.4 schema041 / PostgreSQL 17.12 profile. See the
 [release scope and upgrade steps](docs/releases.md#040-supported-scope-and-acceptance).
 

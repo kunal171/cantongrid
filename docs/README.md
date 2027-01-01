@@ -32,7 +32,7 @@ Reference: [architecture](architecture.md), [security](security.md),
 ## Current scope
 
 Latest stable: **0.4.1**. Latest prerelease: **0.4.0-alpha.7**.
-0.4.1 promotes alpha.7's implementation without changing runtime code or migrations.
+0.4.1 updates locked dependencies for the 0.4 stable line. Destination migrations remain 001–012.
 Its supported live profile is authorized node-local Canton 3.5.7, Scribe 3.5.4
 schema041 and PostgreSQL 17.12, with snapshot-forward partial history.
 See [release scope](releases.md#040-supported-scope-and-acceptance) and the
