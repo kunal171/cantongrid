@@ -9,8 +9,7 @@ party grants.
 Outcomia is the first application example; the engine is generic.
 
 [Guide](https://kunal171.github.io/cantongrid/) · [GitBook](https://shady-3.gitbook.io/cantongrid/) · [Quickstart](docs/guide/quickstart.md) ·
-[PoC](docs/guide/localnet.md#the-poc) · [TypeScript SDK](docs/guide/typescript-sdk.md) ·
-[Java and Python SDKs](docs/guide/client-sdks.md) ·
+[PoC](docs/guide/localnet.md#the-poc) · [Client SDKs](docs/guide/client-sdks.md) ·
 [Architecture](docs/architecture.md) ·
 [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
