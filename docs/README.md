@@ -25,6 +25,7 @@ Outcomia is the first application example; the engine is generic.
 | [LocalNet](guide/localnet.md) | Local stack, indexing your contracts, the PoC |
 | [API](guide/api.md) | Keys, grants, contracts, history, model queries |
 | [TypeScript SDK](guide/typescript-sdk.md) | Next.js and TypeScript clients, generated model types |
+| [Java and Python SDKs](guide/client-sdks.md) | Authorized contract, model, and reconciliation clients |
 | [Models](guide/models.md) | Definitions, install and bind, staged rebuilds, aggregates |
 | [Composition](guide/composition.md) | Lineage, declared relationships, joins, historical reads |
 | [Delivery](guide/delivery.md) | Durable subscriptions and atomic bootstrap |
