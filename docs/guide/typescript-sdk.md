@@ -5,20 +5,15 @@ Next.js server code, Node.js 22.13+ and runtimes that provide standard Fetch API
 The [SDK README](https://github.com/kunal171/cantongrid/tree/main/sdk/typescript)
 shows the client methods.
 
-## Install from source
+## Install
 
-Run this in the CantonGrid checkout.
-
-```bash
-cd sdk/typescript
-npm ci
-npm pack
+```sh
+npm install @cantongrid/sdk@0.1.0
 ```
 
-Then run `npm install /path/to/cantongrid-sdk-0.1.0.tgz` in your app. The SDK uses
-the endpoints supported by your server version. Core reads and delivery work
-with the 0.4.0 API. Configured per-contract reconciliation uses the 0.5.0
-prerelease API with report format 2 from alpha.3 onward.
+Use the [shared connection setup](client-sdks.md#before-connecting) for the
+server URL, caller token, and compatible CantonGrid versions.
+[npm package](https://www.npmjs.com/package/@cantongrid/sdk/v/0.1.0)
 
 ## Next.js
 
@@ -89,9 +84,25 @@ console.log(page.visibleTotal);
 ```
 
 Pass an async token provider for long-running workers. Use HTTPS or a numeric
-loopback URL for development. Page using `nextCursor` for the same caller and query.
+loopback URL for development. Pass `page.nextCursor` as the next request's `cursor` with the same caller and query options.
 Ordinary query pages can see newer ingestion. Use `delivery.bootstrap` and
 `delivery.snapshot` when you need a pinned baseline paired with a feed.
+
+## Run a configured reconciliation policy
+
+Use the worker client above. Set `CANTONGRID_POLICY` to the name configured
+on your server.
+
+```ts
+const policy = process.env.CANTONGRID_POLICY;
+if (!policy) throw new Error("CANTONGRID_POLICY is missing");
+
+const report = await client.reconciliation.query(policy);
+console.log(report.comparison, report.contracts);
+```
+
+Use `client.reconciliation.list()` to discover configured policy pins.
+See [how to interpret the results](client-sdks.md#read-results-safely).
 
 ## GraphQL and errors
 
