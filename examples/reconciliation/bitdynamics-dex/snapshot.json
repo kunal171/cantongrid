@@ -1,0 +1,58 @@
+{
+  "pools": [
+    {
+      "operator": "demo_operator",
+      "poolId": "btc-usdc",
+      "baseInstrumentId": {
+        "admin": "demo_base_admin",
+        "id": "BTC"
+      },
+      "quoteInstrumentId": {
+        "admin": "demo_quote_admin",
+        "id": "USDC"
+      }
+    }
+  ],
+  "states": [
+    {
+      "operator": "demo_operator",
+      "poolId": "btc-usdc",
+      "reserves": {
+        "baseAmount": "10.0000000001",
+        "quoteAmount": "200000"
+      }
+    }
+  ],
+  "slices": [
+    {
+      "operator": "demo_operator",
+      "poolId": "btc-usdc",
+      "side": "BaseSide",
+      "instrumentId": {
+        "admin": "demo_base_admin",
+        "id": "BTC"
+      },
+      "amount": "6"
+    },
+    {
+      "operator": "demo_operator",
+      "poolId": "btc-usdc",
+      "side": "BaseSide",
+      "instrumentId": {
+        "admin": "demo_base_admin",
+        "id": "BTC"
+      },
+      "amount": "4.0000000001"
+    },
+    {
+      "operator": "demo_operator",
+      "poolId": "btc-usdc",
+      "side": "QuoteSide",
+      "instrumentId": {
+        "admin": "demo_quote_admin",
+        "id": "USDC"
+      },
+      "amount": "200000"
+    }
+  ]
+}

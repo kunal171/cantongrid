@@ -1,0 +1,75 @@
+{
+  "version": 2,
+  "policy": {
+    "name": "bitdynamics_pool_reserves",
+    "revision": 1,
+    "inputs": {
+      "states": {
+        "model": "pool_states",
+        "cardinality": "exactly_one"
+      },
+      "slices": {
+        "model": "pool_slices",
+        "cardinality": "any"
+      }
+    },
+    "group": {
+      "fields": [
+        "operator",
+        "poolId",
+        "side",
+        "instrument"
+      ],
+      "map": {
+        "states": [
+          "operator",
+          "poolId",
+          "side",
+          "instrument"
+        ],
+        "slices": [
+          "operator",
+          "poolId",
+          "side",
+          "instrument"
+        ]
+      }
+    },
+    "measures": {
+      "reserve": {
+        "input": "states",
+        "op": "sum",
+        "field": "amount",
+        "as": {
+          "type": "numeric",
+          "scale": 10
+        },
+        "unit": {
+          "group": "instrument"
+        }
+      },
+      "funded": {
+        "input": "slices",
+        "op": "sum",
+        "field": "amount",
+        "as": {
+          "type": "numeric",
+          "scale": 10
+        },
+        "unit": {
+          "group": "instrument"
+        },
+        "empty": "zero"
+      }
+    },
+    "fields": {},
+    "checks": [
+      {
+        "name": "reserves_match_slices",
+        "left": "reserve",
+        "operator": "eq",
+        "right": "funded"
+      }
+    ]
+  }
+}
