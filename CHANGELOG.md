@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Publish the Python SDK (`cantongrid==0.1.0`) on PyPI for synchronous REST
+  and GraphQL queries, including configured v1 reconciliation.
+- Publish the Java SDK (`io.github.kunal171:cantongrid-sdk:0.1.0`) on Maven
+  Central for Java 17+ with the same v1 reconciliation endpoint support.
+
 ## 0.5.0-alpha.5 — 2026-12-31
 
 - Add a dependency-free TypeScript SDK for the published REST and GraphQL
