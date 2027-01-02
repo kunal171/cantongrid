@@ -1,0 +1,122 @@
+{
+  "version": 2,
+  "policy": {
+    "name": "outcomia_binary_supply",
+    "revision": 1,
+    "inputs": {
+      "reserves": {
+        "model": "market_reserves",
+        "cardinality": "exactly_one"
+      },
+      "lots": {
+        "model": "position_lots",
+        "cardinality": "any"
+      },
+      "orders": {
+        "model": "limit_orders",
+        "cardinality": "any"
+      }
+    },
+    "group": {
+      "fields": [
+        "operator",
+        "protocolName",
+        "marketId"
+      ],
+      "map": {
+        "reserves": [
+          "operator",
+          "protocolName",
+          "marketId"
+        ],
+        "lots": [
+          "operator",
+          "protocolName",
+          "marketId"
+        ],
+        "orders": [
+          "operator",
+          "protocolName",
+          "marketId"
+        ]
+      }
+    },
+    "measures": {
+      "sets": {
+        "input": "reserves",
+        "op": "sum",
+        "field": "completeSets",
+        "as": {
+          "type": "int64"
+        },
+        "unit": "outcome_contracts"
+      },
+      "yes_held": {
+        "input": "lots",
+        "op": "sum",
+        "field": "yes",
+        "as": {
+          "type": "int64"
+        },
+        "unit": "outcome_contracts",
+        "empty": "zero"
+      },
+      "yes_escrow": {
+        "input": "orders",
+        "op": "sum",
+        "field": "yesEscrow",
+        "as": {
+          "type": "int64"
+        },
+        "unit": "outcome_contracts",
+        "empty": "zero"
+      },
+      "no_held": {
+        "input": "lots",
+        "op": "sum",
+        "field": "no",
+        "as": {
+          "type": "int64"
+        },
+        "unit": "outcome_contracts",
+        "empty": "zero"
+      },
+      "no_escrow": {
+        "input": "orders",
+        "op": "sum",
+        "field": "noEscrow",
+        "as": {
+          "type": "int64"
+        },
+        "unit": "outcome_contracts",
+        "empty": "zero"
+      }
+    },
+    "fields": {
+      "yes_outstanding": {
+        "op": "add",
+        "left": "yes_held",
+        "right": "yes_escrow"
+      },
+      "no_outstanding": {
+        "op": "add",
+        "left": "no_held",
+        "right": "no_escrow"
+      }
+    },
+    "checks": [
+      {
+        "name": "yes_supply_matches_sets",
+        "left": "yes_outstanding",
+        "operator": "eq",
+        "right": "sets"
+      },
+      {
+        "name": "no_supply_matches_sets",
+        "left": "no_outstanding",
+        "operator": "eq",
+        "right": "sets"
+      }
+    ]
+  }
+}

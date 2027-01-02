@@ -17,8 +17,11 @@ cantongrid reconcile preflight examples/reconciliation/backing-policy.json \
   examples/reconciliation/backing-model.json example-org synthetic_backing
 ```
 
-The examples are synthetic collateral backing and supply conservation, not
-deployed scenarios.
+The fixtures use synthetic collateral and supply data. The runnable
+[Outcomia walkthrough](https://github.com/kunal171/cantongrid/blob/main/examples/reconciliation/outcomia/README.md) uses
+Outcomia's binary market fields to reproduce a balanced snapshot, a reserve
+shortfall and a missing amount. It also shows how to run the API's party-scope
+denial control separately.
 
 ## Grouped fixture evaluation
 
