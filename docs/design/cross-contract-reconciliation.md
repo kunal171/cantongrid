@@ -165,14 +165,14 @@ declares **inputs**, a **group key**, **measures**, derived **fields** and
 - **Q4. Release naming.** Should these slices ship as `0.5.0-alpha.3…`, with
   `0.5.0` only after the S7 gate? I recommend yes.
 - **Q5. Tolerance.** Should v0.5 include declared tolerance? It is needed for
-  pro-rata fee splits and is in the funding proposal's M1. I recommend yes, with
-  a hard maximum and a separate "within tolerance" count.
+  pro-rata fee splits. The offline evaluator already supports bounded exact
+  tolerances. Grant M1 calls for conformance tests at the tolerance boundaries.
 
-**SDKs (funding proposal M1–M3, separate from the v0.5 gate).** The
-[TypeScript SDK](../guide/typescript-sdk.md) includes the published REST and
-GraphQL APIs, including configured per-contract reconciliation. It preserves
-wire strings for exact amounts and has no runtime dependencies. A Rust SDK
-that reuses the policy compiler remains planned.
+**Client SDKs.** The published [TypeScript, Python and Java clients](../guide/client-sdks.md)
+already support configured v1 reconciliation. Grant M2 extends these clients
+with indexed v2 support and conformance fixtures. Grant M3 adds evidence
+report fixtures and examples. The Rust workspace crates already expose the
+offline policy compiler and evaluator.
 
 ## 4. Implementation slices
 

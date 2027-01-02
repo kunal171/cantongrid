@@ -1,8 +1,8 @@
 # CantonGrid roadmap: v0.6 to v1.0
 
-**Status:** proposed for review (2026-11-27), reconciled with `main` at `2277c1c`.
-The version numbers are planning labels; release gates decide maturity. v0.5 is
-planned in [cross-contract reconciliation](design/cross-contract-reconciliation.md).
+The version numbers are planning labels. See the
+[cross-contract reconciliation plan](design/cross-contract-reconciliation.md)
+for v0.5 and the grant milestones below for funding acceptance.
 
 **Positioning.** CantonGrid is a privacy-aware application data and financial
 reconciliation framework for Canton. Indexing is its foundation. What sets it apart
@@ -14,14 +14,13 @@ reliable authorized delivery, and reproducible audit evidence.
 **R — Remote validation.** Start as soon as authorized access exists; don't wait
 for v1.0.
 
-- Today: the remote HTTPS and PQS tunnel preflight is implemented but has never been
-  run against a real remote source (`guide/remote-source.md`). Live remote and
-  TestNet sources are outside the supported profile.
+- The [remote HTTPS and PQS tunnel preflight](guide/operations.md#remote-sources)
+  is implemented. Verification against an authorized remote source is pending.
 - Next step: get an authorized DevNet or TestNet participant with a read-only Ledger
   user and a restricted PQS role. Run the existing preflight, then ingestion, and
   record the results as a separate evidence class.
-- Dependency: the funding proposal's Milestone 1 ("runs against a real validator")
-  is this track.
+- Start securing access during grant M1. The end-to-end remote run is part of
+  grant M3.
 
 **L — Model language and catalog limits.** Found while building Outcomia.
 
@@ -87,7 +86,7 @@ See the [cache pipeline and milestones](architecture.md#planned-query-cache).
 | D3 upgrade validation | Classify every change as compatible, needs review, incompatible or unsupported. Cover fields added/removed/changed, numeric scale, choice and interface signatures where LF supports them, dependent models, relationships and policies, and generated schema diffs. Output CI-ready machine and human reports with artifact digests. Never guess a rename; never auto-approve. | Extends `sync/compare.rs` and `impact.rs`. Reconciliation policies join the impact set. |
 | Track L implementation | List and variant paths and a configurable catalog cap. | Shares the compiler with D3. |
 | D6 relationship graphs | Bounded graphs of package dependencies and model relationships. Static references, declared links and proven runtime lineage are labelled apart; runtime nodes need authorization. | Reuses qualified signatures and M3. |
-| D7 Rust SDK (#407) | Not the same as CantonGrid's own client SDKs (Rust and JS/TS, in the funding proposal's M1–M3), which only call CantonGrid's API. D7 is about whether CantonGrid itself should use #407 to reach the Ledger API. Feasibility only: release, license, maintenance, API, and exact type and rights compatibility. Then a prototype behind a feature flag, if approved. The existing Ledger and PQS paths stay until parity tests pass. | New dependency, so it needs your approval. A "no-go" report is an acceptable result. |
+| D7 Rust SDK (#407) | Assess #407 as a Ledger API transport for CantonGrid. Check release, license, maintenance, API, and exact type and rights compatibility. If approved, prototype behind a feature flag and keep the existing Ledger and PQS paths until parity tests pass. | The grant's SDK work extends the existing [CantonGrid API clients](guide/client-sdks.md). Adding a transport dependency requires approval. |
 | D8 DPM component | Feasibility: component contract, naming, manifest and distribution. Prefer a thin wrapper around the CLI. | Packaging in v0.8 if feasible. |
 
 **Gate:**
@@ -176,35 +175,34 @@ reproducible evidence for a complete window. See the
 - **Benchmarks:** documented workloads with hardware and configuration, coverage,
   throughput, p50/p95/p99, memory, storage and recovery. Compare with other tools only
   on equivalent workloads.
-- **Security:** threat model, independent review and fixes for release blockers;
+- **Security:** threat model, [independent review](https://github.com/kunal171/cantongrid/issues/68) and fixes for release blockers;
   backup, disaster recovery, upgrade and rollback runbooks; and monitoring with no
   private-data leaks.
-- **Adoption:** at least two external pilot applications beyond Outcomia (needs
-  partner agreement), plus a support policy, a compatibility matrix and incident
-  response.
+- **Adoption:** two unaffiliated teams using CantonGrid policies on their own
+  contracts, as defined in grant M4, plus a support policy, a compatibility
+  matrix and incident response.
 
 If remote access is still unavailable, report that as the blocker. Never claim
 production acceptance without it.
 
-## Conflicts to resolve before funding or scheduling
+## Canton Development Fund milestones
 
-1. **The funding proposal's milestones don't match this roadmap.**
-   `docs/proposal/2026-11-RFP-20-Individual-cantongrid.md` has four milestones:
-   - "real validator";
-   - "synchronizers and party migration";
-   - "typed change feed and scale";
-   - "adoption".
+[RFP #20 proposal PR #1118](https://github.com/canton-foundation/canton-dev-fund/pull/1118)
+defines these acceptance milestones. Timing starts at grant approval. The S4–S7
+labels refer to implementation slices in the v0.5 design.
 
-   This roadmap leads with reconciliation, history, upgrades, webhooks and audit
-   evidence. Either rewrite the proposal around these versions, or map them
-   explicitly. For example, track R corresponds to its Milestone 1, and v0.8 to its
-   Milestone 3. Get Champion feedback first.
-2. **Multiple synchronizers and party migration** are in the proposal but not in the
-   brief. Interfaces and reassignments are unsupported today. Decide which release
-   carries them, if any.
-3. **Opaque boundaries** (brief) versus today's caller-supplied `asOfOffset`. This
+| Milestone | Evidence available | Remaining acceptance |
+| --- | --- | --- |
+| M1 · Week 4 · Coverage semantics and conformance | Offline v2 compiler, grouped evaluator and multi-model preflight. Synthetic checks catch omitted keys and same-count substitutions. | Review inventory and evidence semantics with a Canton APIs SIG member or PQS maintainer. Publish the feedback and a runnable conformance suite, including missing inventory. |
+| M2 · Week 8 · Indexed grouped evaluation and policy library | Indexed v1 REST and GraphQL, LocalNet controls, published TypeScript, Python and Java clients, and synthetic policies. | Connect v2 to one completed, authorized indexed snapshot with pinned models and inventory. Deliver policy examples, REST/GraphQL parity and client conformance. Have a second operator reproduce the LocalNet result and compare it with an independent calculation (S4–S7). |
+| M3 · Week 12 · Reproducible evidence and remote validation | v1 scope and input fingerprints, synthetic ordered evidence and a repaired-breach experiment on owned PostgreSQL. | Retain and verify scheduled evidence with scoped disclosure, including failures, unavailable runs and omissions. Demonstrate ingestion, indexed v2 evaluation, export and verification on authorized DevNet or TestNet (track R). |
+| M4 · Month 6 · External adoption | Synthetic examples, external feedback and walkthrough interest. | Two unaffiliated teams each run a policy on their own contracts and provide dated evidence. Publish one case study with an adopting team. |
+
+## Open design decisions
+
+1. **Opaque boundaries** (brief) versus today's caller-supplied `asOfOffset`. This
    needs a deprecation path (v0.6).
-4. **Avoid duplicating funded tooling.** Canton Index (#319) for general indexing,
+2. **Avoid duplicating funded tooling.** Canton Index (#319) for general indexing,
    the Rust SDK (#407), the Deployment Toolkit (#322), the Package Analyzer (#130)
    and DPM Trace (#327) should be integrated or complemented, not rebuilt. D5 and D3
    in particular must be positioned against #327 and #130.
